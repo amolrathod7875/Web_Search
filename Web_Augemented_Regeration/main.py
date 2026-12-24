@@ -9,11 +9,14 @@ from crawl import crawl_web
 from evidence import select_evidence
 from llm import generate_answer
 
+from verification import verify_and_repair
+from citations import get_cited_sources
+
 
 async def main():
 
     print("-" * 60)
-    print("AI WEB SEARCH ENGINE V4")
+    print("AI WEB SEARCH ENGINE V5")
     print("-" * 60)
 
     while True:
@@ -119,23 +122,12 @@ async def main():
                 print("Insufficient relevant evidence.")
                 continue
 
-            original_chars = sum(
-                len(s["content"]) for s in sources
-            )
 
-            selected_chars = sum(
-                len(s["content"]) for s in evidence
-            )
-
-            print("Original content:", original_chars)
-            print("Selected content:", selected_chars)
-
-
-            # STEP 6: LLM generation
+            # STEP 6: Generate draft answer
 
             start = time.perf_counter()
 
-            print("\nGenerating answer...")
+            print("\nGenerating preliminary answer...")
 
             answer = await generate_answer(
                 query,
@@ -145,31 +137,60 @@ async def main():
             llm_time = time.perf_counter() - start
 
 
-            # STEP 7: Display answer
+            # STEP 7: Verify and correct answer
+
+            start = time.perf_counter()
+
+            print("\nVerifying factual accuracy...")
+
+            verified_result = await verify_and_repair(
+                query=query,
+                answer=answer,
+                sources=evidence,
+                max_revisions=1
+            )
+
+            verification_time = (
+                time.perf_counter() - start
+            )
+
+            final_answer = verified_result["answer"]
+
+
+            # STEP 8: Display final answer
 
             print("\nAI:\n")
-            print(answer)
+            print(final_answer)
 
-            print("\nEvidence Sources:")
 
-            for source in evidence:
+            # STEP 9: Display only cited sources
 
-                print(
-                    f"[{source['id']}] "
-                    f"{source['title']}"
+            cited_sources = []
+
+            if verified_result["verified"]:
+
+                cited_sources = get_cited_sources(
+                    final_answer,
+                    evidence
                 )
 
-                print(source["url"])
+                print("\nCited Sources:")
 
-                print(
-                    "Selected passages:",
-                    source["passage_count"]
-                )
+                for source in cited_sources:
+
+                    print(
+                        f"[{source['id']}] "
+                        f"{source['title']}"
+                    )
+
+                    print(source["url"])
 
 
-            # STEP 8: Performance analysis
+            # STEP 10: Performance monitoring
 
-            total_time = time.perf_counter() - total_start
+            total_time = (
+                time.perf_counter() - total_start
+            )
 
             print("\n" + "=" * 50)
             print("PERFORMANCE ANALYSIS")
@@ -181,6 +202,7 @@ async def main():
             print(f"Crawling        : {crawl_time:.2f}s")
             print(f"Evidence ranking: {evidence_time:.2f}s")
             print(f"LLM generation  : {llm_time:.2f}s")
+            print(f"Verification    : {verification_time:.2f}s")
 
             print("-" * 50)
 
@@ -189,8 +211,9 @@ async def main():
             print(f"Websites selected: {len(ranked_results)}")
             print(f"Websites crawled: {len(sources)}")
             print(f"Evidence sources: {len(evidence)}")
-            print(f"Original chars  : {original_chars}")
-            print(f"Selected chars  : {selected_chars}")
+            print(f"Cited sources   : {len(cited_sources)}")
+            print(f"Verification    : {verified_result['verdict']}")
+            print(f"Revisions       : {verified_result['revisions']}")
 
             print("=" * 50)
 
