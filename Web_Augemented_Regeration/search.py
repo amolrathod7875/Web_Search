@@ -1,79 +1,59 @@
+"""DDGS search with ranked-list provenance and reciprocal rank fusion."""
 import asyncio
+import os
+from urllib.parse import urljoin, urlsplit, parse_qs
 from ddgs import DDGS
-from urllib.parse import urljoin, urlparse, parse_qs
+from fusion import fuse_results, url_key, query_key
+
 
 def clean_url(url):
-    url = urljoin("https://duckduckgo.com/", url)
-    parsed = urlparse(url)
-    if parsed.hostname in (
-        "duckduckgo.com",
-        "html.duckduckgo.com"
-    ):
-        params = parse_qs(parsed.query)
-        if "uddg" in params:
-            url = params['uddg'][0]
+    url = urljoin('https://duckduckgo.com/', url)
+    p = urlsplit(url)
+    if p.hostname in ('duckduckgo.com', 'www.duckduckgo.com', 'html.duckduckgo.com'):
+        target = parse_qs(p.query).get('uddg')
+        if target:
+            url = target[0]
     return url
 
+
 async def search_web(query, max_results=5):
-    for attempt in range(5):
+    # Keep the previously working auto backend by default; override in shell if needed.
+    backend = os.getenv('DDGS_BACKEND', 'auto')
+    for attempt in range(3):
         try:
-            results = await asyncio.to_thread(
-                DDGS(timeout=30).text,
-                query,
-                max_results=max_results,
-            )
-
-            sources = [] 
-            visited = set()
-
-            for item in results:
-                url = clean_url(item["href"])
-                parsed = urlparse(url)
-
-                if parsed.scheme not in ("http", "https"):
+            rows = await asyncio.to_thread(lambda: DDGS(timeout=20).text(
+                query, max_results=max_results, backend=backend))
+            sources, seen = [], set()
+            for row in rows:
+                try:
+                    url = clean_url(row['href'])
+                    key = url_key(url)
+                except (KeyError, TypeError, ValueError):
                     continue
-                if not parsed.hostname or url in visited:
+                if key in seen:
                     continue
-                visited.add(url)
-                sources.append({
-                    "title":item['title'],
-                    "url":url,
-                    "snippet":item.get("body", "")
-                })
+                seen.add(key)
+                sources.append({'title':row.get('title') or url, 'url':url,
+                                'snippet':row.get('body') or ''})
             if sources:
                 return sources
-        except Exception as e :
-            print(f"Search Attemmp {attempt + 1 } failed : {e}")
+        except Exception as exc:
+            print(f'Search attempt {attempt+1} failed: {type(exc).__name__}')
+        if attempt<2:
+            await asyncio.sleep(2**attempt)
+    return []
 
-        if attempt < 4 :
-            await asyncio.sleep(2 ** attempt)
-    return [] 
 
 async def multi_query_search(queries, max_results=5):
-    queries = list(dict.fromkeys(
-        q.strip() for q in queries if q.strip()
-    ))
-
-    all_results = [] 
-    visited = set()
-
+    ranked_lists, seen = [], set()
     for query in queries:
-        print(f"\nSearching : {query}")
-        results = await search_web(
-            query, 
-            max_results=max_results
-        )
-        for item in results:
-            url = item['url']
-            if url in visited :
-                continue
-            visited.add(url)
-
-            all_results.append({
-                "title":item['title'],
-                "url":url, 
-                "snippet":item.get("snippet", ""),
-                "search_query":query
-            })
-    print(f"\nUnique Webaites : {len(all_results)}")
-    return all_results
+        key = query_key(query)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        print('Searching:', query)
+        rows = await search_web(query, max_results=max_results)
+        ranked_lists.append((query, rows))
+    fused = fuse_results(ranked_lists)
+    print(f'Unique websites after RRF: {len(fused)}')
+    return fused

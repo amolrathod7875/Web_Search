@@ -4,6 +4,8 @@ from datetime import date
 from collections import defaultdict
 
 from query import rewrite_query
+from planner import plan_initial_queries
+from fusion import url_key, select_with_coverage
 from search import multi_query_search
 from ranking import rank_websites
 from crawl import crawl_web
@@ -109,16 +111,21 @@ async def run_agent(query, max_rounds=3):
             "evidence": evidence,
             "rounds": rounds,
             "queries": searched_queries,
+            "research_plan": plan,
             "websites_found": len(found_urls),
             "websites_crawled": len(collected),
             "timings": dict(timings)
         }
 
     optimized = await timed("Query rewriting", rewrite_query, query)
-    queries = [query]
-    if query_key(optimized) != query_key(query):
-        queries.append(optimized)
+    plan = await timed("Query decomposition", plan_initial_queries,
+                       query, optimized, max_queries={1:2, 2:4, 3:5}[max_rounds])
+    queries = [item["query"] for item in plan]
+    focused = [item["query"] for item in plan if item["objective"] not in
+               ("Original user request", "Validated query rewrite")]
     print("Optimized query:", optimized)
+    for item in plan:
+        print("Research objective:", item["objective"], "|", item["query"])
 
     for round_no in range(1, max_rounds + 1):
         rounds = round_no
@@ -129,26 +136,32 @@ async def run_agent(query, max_rounds=3):
         results = await timed(
             "DDGS search", multi_query_search, queries=queries, max_results=5
         )
-        found_urls.update(item["url"] for item in results)
-        candidates = [item for item in results if item["url"] not in attempted_urls]
+        found_urls.update(url_key(item["url"]) for item in results)
+        candidates = [item for item in results if url_key(item["url"]) not in attempted_urls]
 
         focus = optimized + " " + " ".join(queries)
+        all_focus = optimized + " " + " ".join(searched_queries)
 
         if candidates:
             ranking_question = query
-            if round_no > 1:
-                ranking_question += "\nMissing research focus: " + "; ".join(queries)
+            active_focus = queries if round_no > 1 else (focused or queries)
+            ranking_question += "\nResearch focus (any relevant requirement qualifies): " + "; ".join(active_focus)
 
-            selected = await timed(
+            eligible = await timed(
                 "Website ranking", rank_websites,
-                query=ranking_question, results=candidates, top_k=5
+                query=ranking_question, results=candidates, top_k=len(candidates)
             )
-            attempted_urls.update(item["url"] for item in selected)
+            selected = select_with_coverage(eligible, active_focus, top_k=5)
+            print("Selected for crawling:", len(selected))
+            attempted_urls.update(url_key(item["url"]) for item in selected)
 
             if selected:
                 sources = await timed("Crawling", crawl_web, focus, selected)
                 for source in sources:
-                    url = source["url"]
+                    try:
+                        url = url_key(source["url"])
+                    except (TypeError, ValueError):
+                        continue
                     attempted_urls.add(url)
                     if url not in collected:
                         collected[url] = {**source, "id": len(collected) + 1}
@@ -158,7 +171,7 @@ async def run_agent(query, max_rounds=3):
         if len(collected) > before:
             start = time.perf_counter()
             evidence = select_evidence(
-                query=query, optimized_query=focus,
+                query=query, optimized_query=all_focus,
                 sources=list(collected.values()), top_k=12, max_per_source=3
             )
             timings["Evidence ranking"] += time.perf_counter() - start
