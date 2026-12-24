@@ -2,16 +2,17 @@
 import asyncio
 import time
 
-from search import search_web
+from query import rewrite_query
+from search import multi_query_search
+from ranking import rank_websites
 from crawl import crawl_web
 from llm import generate_answer
-from query import rewrite_query
 
 
 async def main():
 
     print("-" * 60)
-    print("AI WEB SEARCH ENGINE V2")
+    print("AI WEB SEARCH ENGINE V3")
     print("-" * 60)
 
     while True:
@@ -28,6 +29,8 @@ async def main():
 
         try:
 
+            # STEP 1: Query rewriting
+
             start = time.perf_counter()
 
             print("\nUnderstanding your question...")
@@ -39,27 +42,45 @@ async def main():
             print("Original Query:", query)
             print("Optimized Query:", optimized_query)
 
+
+            # STEP 2: Multi-query search
+
             start = time.perf_counter()
 
             print("\nSearching the internet...")
 
-            results = await search_web(
-                optimized_query
+            results = await multi_query_search(
+                queries=[query, optimized_query],
+                max_results=5
             )
-
-            if not results and optimized_query != query:
-
-                optimized_query = query
-
-                results = await search_web(query)
 
             search_time = time.perf_counter() - start
 
             if not results:
-                print("No search results found.")
+                print("No websites found.")
                 continue
 
-            print(f"Found {len(results)} websites")
+
+            # STEP 3: Website ranking
+
+            start = time.perf_counter()
+
+            print("\nRanking websites...")
+
+            ranked_results = await rank_websites(
+                query=query,
+                results=results,
+                top_k=5
+            )
+
+            ranking_time = time.perf_counter() - start
+
+            if not ranked_results:
+                print("No sufficiently relevant websites.")
+                continue
+
+
+            # STEP 4: Parallel crawling
 
             start = time.perf_counter()
 
@@ -67,14 +88,17 @@ async def main():
 
             sources = await crawl_web(
                 optimized_query,
-                results
+                ranked_results
             )
 
             crawl_time = time.perf_counter() - start
 
             if not sources:
-                print("No relevant content extracted.")
+                print("No useful content extracted.")
                 continue
+
+
+            # STEP 5: Answer generation
 
             start = time.perf_counter()
 
@@ -87,9 +111,11 @@ async def main():
 
             llm_time = time.perf_counter() - start
 
+
+            # STEP 6: Display answer
+
             print("\nAI:\n")
             print(answer)
-
 
             print("\nRetrieved Sources:")
 
@@ -102,6 +128,9 @@ async def main():
 
                 print(source["url"])
 
+
+            # STEP 7: Performance monitoring
+
             total_time = (
                 time.perf_counter() - total_start
             )
@@ -112,12 +141,17 @@ async def main():
 
             print(f"Query rewriting : {query_time:.2f}s")
             print(f"DDGS search     : {search_time:.2f}s")
+            print(f"Website ranking : {ranking_time:.2f}s")
             print(f"Crawling        : {crawl_time:.2f}s")
             print(f"LLM generation  : {llm_time:.2f}s")
+
             print("-" * 50)
+
             print(f"Total time      : {total_time:.2f}s")
-            print(f"Sources found   : {len(results)}")
+            print(f"Websites found  : {len(results)}")
+            print(f"Websites selected: {len(ranked_results)}")
             print(f"Sources retained: {len(sources)}")
+
             print("=" * 50)
 
         except Exception as e:

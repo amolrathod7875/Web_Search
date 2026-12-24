@@ -48,3 +48,32 @@ async def search_web(query, max_results=5):
         if attempt < 4 :
             await asyncio.sleep(2 ** attempt)
     return [] 
+
+async def multi_query_search(queries, max_results=5):
+    queries = list(dict.fromkeys(
+        q.strip() for q in queries if q.strip()
+    ))
+
+    all_results = [] 
+    visited = set()
+
+    for query in queries:
+        print(f"\nSearching : {query}")
+        results = await search_web(
+            query, 
+            max_results=max_results
+        )
+        for item in results:
+            url = item['url']
+            if url in visited :
+                continue
+            visited.add(url)
+
+            all_results.append({
+                "title":item['title'],
+                "url":url, 
+                "snippet":item.get("snippet", ""),
+                "search_query":query
+            })
+    print(f"\nUnique Webaites : {len(all_results)}")
+    return all_results
