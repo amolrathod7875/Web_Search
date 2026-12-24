@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 from datetime import date
@@ -170,9 +171,10 @@ async def run_agent(query, max_rounds=3):
 
         if len(collected) > before:
             start = time.perf_counter()
-            evidence = select_evidence(
-                query=query, optimized_query=all_focus,
-                sources=list(collected.values()), top_k=12, max_per_source=3
+            evidence = await asyncio.to_thread(
+                select_evidence, query=query, optimized_query=all_focus,
+                sources=list(collected.values()), top_k=15, max_per_source=3,
+                research_queries=searched_queries,
             )
             timings["Evidence ranking"] += time.perf_counter() - start
 

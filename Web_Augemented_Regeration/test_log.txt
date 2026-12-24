@@ -1,0 +1,129 @@
+test_budget_and_query_dedup (test_v10.EvidenceTests.test_budget_and_query_dedup) ... ok
+test_dedup_and_conflicting_numbers (test_v10.EvidenceTests.test_dedup_and_conflicting_numbers) ... ok
+test_empty_and_no_relevance (test_v10.EvidenceTests.test_empty_and_no_relevance) ... ok
+test_facet_coverage (test_v10.EvidenceTests.test_facet_coverage) ... ok
+test_fallback_on_failure (test_v10.EvidenceTests.test_fallback_on_failure) ... ok
+test_fallback_on_invalid_scores (test_v10.EvidenceTests.test_fallback_on_invalid_scores) ... ok
+test_late_passage (test_v10.EvidenceTests.test_late_passage) ... ok
+test_model_adapter_mock (test_v10.EvidenceTests.test_model_adapter_mock) ... ok
+test_no_lexical_overlap_semantic_rescue (test_v10.EvidenceTests.test_no_lexical_overlap_semantic_rescue) ... ok
+test_passage_boundaries_and_invalid_config (test_v10.EvidenceTests.test_passage_boundaries_and_invalid_config) ... ok
+test_raw_markdown_preferred (test_v10.EvidenceTests.test_raw_markdown_preferred) ... ok
+test_score_validation (test_v10.EvidenceTests.test_score_validation) ... ok
+test_semantic_only_can_outrank_keyword_distractor (test_v10.EvidenceTests.test_semantic_only_can_outrank_keyword_distractor) ... ok
+test_semantic_ranking_disambiguates_keyword_matches (test_v10.EvidenceTests.test_semantic_ranking_disambiguates_keyword_matches) ... ok
+test_source_cap_and_passage_ids (test_v10.EvidenceTests.test_source_cap_and_passage_ids) ... ok
+test_duplicate_query_and_url_only_count_once (test_v9.FusionTests.test_duplicate_query_and_url_only_count_once) ... ok
+test_invalid_url_rejected (test_v9.FusionTests.test_invalid_url_rejected) ... ok
+test_no_invented_coverage_candidates (test_v9.FusionTests.test_no_invented_coverage_candidates) ... ok
+test_query_parameters_preserved (test_v9.FusionTests.test_query_parameters_preserved) ... ok
+test_rrf_formula (test_v9.FusionTests.test_rrf_formula) ... ok
+test_specialized_source_retained (test_v9.FusionTests.test_specialized_source_retained) ... ok
+test_decomposition_validates_and_deduplicates (test_v9.PlannerTests.test_decomposition_validates_and_deduplicates) ... ok
+test_fallback_on_invalid_json (test_v9.PlannerTests.test_fallback_on_invalid_json) ... ok
+test_quick_no_extra_llm (test_v9.PlannerTests.test_quick_no_extra_llm) ... ok
+test_ranker_preserves_provenance_and_rejects_invalid_ids (test_v9.PlannerTests.test_ranker_preserves_provenance_and_rejects_invalid_ids) ... ok
+test_search_fuses_actual_rank_lists (test_v9.PlannerTests.test_search_fuses_actual_rank_lists) ... ok
+test_simple_question_avoids_validator (test_v9.PlannerTests.test_simple_question_avoids_validator) ... ok
+test_agent_no_partial_on_verifier_error (test_accuracy.AccuracyTests.test_agent_no_partial_on_verifier_error) ... ok
+test_agent_partial_only_after_last_round (test_accuracy.AccuracyTests.test_agent_partial_only_after_last_round) ... ok
+test_agent_researches_before_partial (test_accuracy.AccuracyTests.test_agent_researches_before_partial) ... ok
+test_all_sources_and_empty (test_accuracy.AccuracyTests.test_all_sources_and_empty) ... ok
+test_failed_partial_not_published (test_accuracy.AccuracyTests.test_failed_partial_not_published) ... ok
+test_generation_has_all_evidence (test_accuracy.AccuracyTests.test_generation_has_all_evidence) ... ok
+test_invalid_citation_rejected_without_llm (test_accuracy.AccuracyTests.test_invalid_citation_rejected_without_llm) ... ok
+test_partial_cannot_pass_during_research (test_accuracy.AccuracyTests.test_partial_cannot_pass_during_research) ... ok
+test_verified_partial_after_budget (test_accuracy.AccuracyTests.test_verified_partial_after_budget) ... ok
+test_verifier_has_all_evidence (test_accuracy.AccuracyTests.test_verifier_has_all_evidence) ... ok
+test_clarify (test_v7.V7Tests.test_clarify) ... ok
+test_followup (test_v7.V7Tests.test_followup) ... ok
+test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
+test_memory (test_v7.V7Tests.test_memory) ... ok
+test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
+test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
+test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Evidence: 75 passages | shortlist 48 | selected 15 | custom
+Evidence: 3 passages | shortlist 3 | selected 2 | bm25
+Evidence: 1 passages | shortlist 1 | selected 0 | bm25
+Evidence: 3 passages | shortlist 3 | selected 3 | bm25
+Semantic reranker unavailable; BM25 fallback: RuntimeError simulated failure
+Evidence: 1 passages | shortlist 1 | selected 1 | bm25
+Semantic reranker unavailable; BM25 fallback: ValueError Invalid reranker scores
+Evidence: 1 passages | shortlist 1 | selected 1 | bm25
+Evidence: 16 passages | shortlist 16 | selected 1 | bm25
+Evidence: 1 passages | shortlist 1 | selected 1 | custom
+Evidence: 2 passages | shortlist 2 | selected 1 | custom
+Evidence: 2 passages | shortlist 2 | selected 1 | custom
+Evidence: 9 passages | shortlist 9 | selected 2 | bm25
+Query decomposition unavailable: JSONDecodeError
+Relevance-approved candidates: 1
+Searching: first
+Searching: second
+Unique websites after RRF: 2
+Query decomposition unavailable: ValueError
+Optimized query: Question
+Research objective: Original user request | Question
+
+--- RESEARCH ROUND 1/3 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Optimized query: Question
+Research objective: Original user request | Question
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Query decomposition unavailable: ValueError
+Optimized query: Question
+Research objective: Original user request | Question
+
+--- RESEARCH ROUND 1/2 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Evidence not sufficient. Planning another search...
+
+--- RESEARCH ROUND 2/2 ---
+Selected for crawling: 1
+Accumulated websites: 2
+Route: clarify
+
+AI: Which topic?
+Routing failed: ValueError
+Routing failed: ValueError
+Route: direct
+
+AI:
+Hello worldok
+test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
+test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
+test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
+test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
+test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
+test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
+test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
+test_research (test_evaluation.EvaluationTests.test_research) ... ok
+test_review (test_evaluation.EvaluationTests.test_review) ... ok
+test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 0.277s
+
+OK
+
+
+Total time: 0.00s
+Route: web
+Search mode: deep
+Research question: Latest Python version
+
+AI:
+Version X [1]
+
+Cited sources:
+[1] Docs
+https://example.com
+
+Research rounds: 1
+Search queries: 1
+Verification: PASS
+
+Total time: 0.00s

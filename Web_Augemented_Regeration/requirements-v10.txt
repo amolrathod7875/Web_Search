@@ -1,0 +1,2 @@
+# Optional local semantic reranker; install separately from the existing stack.
+FlagEmbedding
