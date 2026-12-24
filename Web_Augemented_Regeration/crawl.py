@@ -109,7 +109,7 @@ async def crawl_web(query, search_results):
                 or result.url
             ),
 
-            "content": content[:5000]
+            "content": content
         })
 
         print("Extracted:", result.url)

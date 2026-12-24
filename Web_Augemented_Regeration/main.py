@@ -6,13 +6,14 @@ from query import rewrite_query
 from search import multi_query_search
 from ranking import rank_websites
 from crawl import crawl_web
+from evidence import select_evidence
 from llm import generate_answer
 
 
 async def main():
 
     print("-" * 60)
-    print("AI WEB SEARCH ENGINE V3")
+    print("AI WEB SEARCH ENGINE V4")
     print("-" * 60)
 
     while True:
@@ -76,7 +77,7 @@ async def main():
             ranking_time = time.perf_counter() - start
 
             if not ranked_results:
-                print("No sufficiently relevant websites.")
+                print("No relevant websites.")
                 continue
 
 
@@ -94,11 +95,43 @@ async def main():
             crawl_time = time.perf_counter() - start
 
             if not sources:
-                print("No useful content extracted.")
+                print("No content extracted.")
                 continue
 
 
-            # STEP 5: Answer generation
+            # STEP 5: Evidence selection
+
+            start = time.perf_counter()
+
+            print("\nSelecting relevant evidence...")
+
+            evidence = select_evidence(
+                query=query,
+                optimized_query=optimized_query,
+                sources=sources,
+                top_k=10,
+                max_per_source=3
+            )
+
+            evidence_time = time.perf_counter() - start
+
+            if not evidence:
+                print("Insufficient relevant evidence.")
+                continue
+
+            original_chars = sum(
+                len(s["content"]) for s in sources
+            )
+
+            selected_chars = sum(
+                len(s["content"]) for s in evidence
+            )
+
+            print("Original content:", original_chars)
+            print("Selected content:", selected_chars)
+
+
+            # STEP 6: LLM generation
 
             start = time.perf_counter()
 
@@ -106,20 +139,20 @@ async def main():
 
             answer = await generate_answer(
                 query,
-                sources
+                evidence
             )
 
             llm_time = time.perf_counter() - start
 
 
-            # STEP 6: Display answer
+            # STEP 7: Display answer
 
             print("\nAI:\n")
             print(answer)
 
-            print("\nRetrieved Sources:")
+            print("\nEvidence Sources:")
 
-            for source in sources:
+            for source in evidence:
 
                 print(
                     f"[{source['id']}] "
@@ -128,12 +161,15 @@ async def main():
 
                 print(source["url"])
 
+                print(
+                    "Selected passages:",
+                    source["passage_count"]
+                )
 
-            # STEP 7: Performance monitoring
 
-            total_time = (
-                time.perf_counter() - total_start
-            )
+            # STEP 8: Performance analysis
+
+            total_time = time.perf_counter() - total_start
 
             print("\n" + "=" * 50)
             print("PERFORMANCE ANALYSIS")
@@ -143,6 +179,7 @@ async def main():
             print(f"DDGS search     : {search_time:.2f}s")
             print(f"Website ranking : {ranking_time:.2f}s")
             print(f"Crawling        : {crawl_time:.2f}s")
+            print(f"Evidence ranking: {evidence_time:.2f}s")
             print(f"LLM generation  : {llm_time:.2f}s")
 
             print("-" * 50)
@@ -150,7 +187,10 @@ async def main():
             print(f"Total time      : {total_time:.2f}s")
             print(f"Websites found  : {len(results)}")
             print(f"Websites selected: {len(ranked_results)}")
-            print(f"Sources retained: {len(sources)}")
+            print(f"Websites crawled: {len(sources)}")
+            print(f"Evidence sources: {len(evidence)}")
+            print(f"Original chars  : {original_chars}")
+            print(f"Selected chars  : {selected_chars}")
 
             print("=" * 50)
 
