@@ -66,6 +66,29 @@ RESPONSE STYLE:
 - Examples when useful.
 - Avoid unnecessary repetition.
 - Focus on accuracy, relevance and clarity.
+
+INTENT VERIFICATION:
+
+Before generating an answer:
+
+1. Identify the exact topic of the original
+   user question.
+
+2. Verify that the retrieved web evidence
+   addresses that topic.
+
+3. Do not answer a different question simply
+   because relevant-looking evidence is available.
+
+4. If the retrieved evidence is about a different
+   topic, explain that the search results do not
+   match the user's question.
+
+5. Never silently change the user's intent.
+
+6. If the intended meaning is ambiguous,
+   explicitly acknowledge the ambiguity.
+   
 """
 
 def build_context(sources):
