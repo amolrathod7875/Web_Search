@@ -33,7 +33,7 @@ async def main() :
                 continue
 
             print("\nGenerating Answer . . . .")
-            answer = generate_answer(query, sources)
+            answer = await generate_answer(query, sources)
 
             print("\nAI:")
             print(answer)
@@ -47,5 +47,5 @@ async def main() :
         except Exception as e :
             print("Error : ", e)
         print("-" * 60)
-if __name__ == " __main__":
+if __name__ == "__main__":
     asyncio.run(main())

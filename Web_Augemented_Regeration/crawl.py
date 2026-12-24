@@ -19,7 +19,7 @@ async def crawl_web(query, search_results):
 
     async with AsyncWebCrawler() as crawler:
         for item in search_results:
-            print("Reading:", item['href'])
+            print("Reading:", item['url'])
             try:
                 result = await crawler.arun(
                     url = item['url'],
@@ -37,5 +37,5 @@ async def crawl_web(query, search_results):
                 else:
                     print("Crawl Failed :", result.error_message)
             except Exception as e :
-                print("Error : {e}")
+                print(f"Error : {e}")
     return sources 

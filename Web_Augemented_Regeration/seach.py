@@ -21,7 +21,6 @@ async def search_web(query, max_results=5):
                 DDGS(timeout=30).text,
                 query,
                 max_results=max_results,
-                backend="duckduckgo"
             )
 
             sources = [] 
