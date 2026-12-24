@@ -1,0 +1,4 @@
+ddgs
+crawl4ai
+groq
+python-dotenv
