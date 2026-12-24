@@ -9,7 +9,7 @@ from ranking import rank_websites
 from crawl import crawl_web
 from evidence import select_evidence
 from llm import client, MODEL, build_context, generate_answer
-from verification import verify_and_repair
+from verification import verify_and_repair, verify_partial
 
 
 FOLLOWUP_PROMPT = """
@@ -87,6 +87,8 @@ async def run_agent(query, max_rounds=3):
     attempted_urls = set()
     collected = {}
     evidence = []
+    last_draft = None
+    last_evidence = []
     issues = ["No evidence retrieved yet."]
     verdict = "INSUFFICIENT"
     rounds = 0
@@ -163,6 +165,7 @@ async def run_agent(query, max_rounds=3):
 
             if evidence:
                 draft = await timed("LLM generation", generate_answer, query, evidence)
+                last_draft, last_evidence = draft, evidence
                 try:
                     checked = await timed(
                         "Verification", verify_and_repair,
@@ -197,6 +200,22 @@ async def run_agent(query, max_rounds=3):
         if not queries:
             issues = issues + ["No new search queries could be planned."]
             break
+
+    # Only after the research loop has ended, try a separately verified
+    # partial answer. Never publish a draft or bypass a verifier failure.
+    if verdict != "ERROR" and last_draft and last_evidence:
+        try:
+            partial = await timed(
+                "Partial verification", verify_partial,
+                query, last_draft, last_evidence, issues
+            )
+            if partial["verified"]:
+                verdict = partial["verdict"]
+                issues = partial["issues"]
+                evidence = last_evidence
+                return finish(partial["answer"], True)
+        except Exception as exc:
+            print("Partial verification failed:", type(exc).__name__)
 
     return finish(
         "I could not reliably verify an answer within the available research budget.",
