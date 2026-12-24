@@ -1,0 +1,1649 @@
+[
+  {
+    "id": "Q001",
+    "category": "technical",
+    "question": "Explain Agentic AI and whether it requires multiple agents.",
+    "criteria": [
+      "Goal-directed action and planning/tool use",
+      "Single-agent systems can be agentic; multiple agents not required"
+    ],
+    "reference_hints": [
+      "ibm.com",
+      "mitsloan.mit.edu"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q002",
+    "category": "technical",
+    "question": "What is retrieval augmented generation (RAG) in AI?",
+    "criteria": [
+      "Retrieves external evidence at inference time",
+      "Generation conditioned on retrieved evidence; no necessary weight update"
+    ],
+    "reference_hints": [
+      "arxiv.org/abs/2005.11401"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q003",
+    "category": "technical",
+    "question": "Explain Python list versus tuple.",
+    "criteria": [
+      "Lists mutable, tuples immutable as containers",
+      "Both ordered sequences; tuple can contain mutable objects"
+    ],
+    "reference_hints": [
+      "docs.python.org/3/tutorial/datastructures.html"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q004",
+    "category": "technical",
+    "question": "What is a binary search tree and when is search O(log n)?",
+    "criteria": [
+      "Ordering invariant",
+      "O(h); logarithmic when balanced, linear worst case"
+    ],
+    "reference_hints": [
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q005",
+    "category": "technical",
+    "question": "What is BM25 and why does it use document length normalization?",
+    "criteria": [
+      "Term frequency saturation and IDF",
+      "Length normalization and average document length"
+    ],
+    "reference_hints": [
+      "elastic.co",
+      "nlp.stanford.edu"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q006",
+    "category": "technical",
+    "question": "What is reciprocal rank fusion? Give the formula.",
+    "criteria": [
+      "Sum of reciprocal rank plus constant over ranked lists",
+      "Ranks start at one, missing item contributes zero"
+    ],
+    "reference_hints": [
+      "elastic.co",
+      "dl.acm.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q007",
+    "category": "technical",
+    "question": "How is a cross-encoder reranker different from a bi-encoder?",
+    "criteria": [
+      "Joint query-passage encoding versus separate encoding",
+      "Relevance/latency tradeoff"
+    ],
+    "reference_hints": [
+      "sbert.net"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q008",
+    "category": "technical",
+    "question": "Explain the difference between HTTP GET and POST under HTTP semantics.",
+    "criteria": [
+      "GET retrieves representation and is safe/idempotent",
+      "POST processes supplied content and is not generally idempotent"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc9110"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q009",
+    "category": "technical",
+    "question": "Explain database ACID properties.",
+    "criteria": [
+      "Atomicity, consistency, isolation, durability",
+      "Correct meaning of each"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q010",
+    "category": "technical",
+    "question": "How does a B-tree index help a relational database?",
+    "criteria": [
+      "Ordered tree and range/equality lookups",
+      "Maintenance/storage cost; optimizer may choose scan"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q011",
+    "category": "technical",
+    "question": "What is the difference between precision and recall in classification?",
+    "criteria": [
+      "Precision TP/(TP+FP)",
+      "Recall TP/(TP+FN)"
+    ],
+    "reference_hints": [
+      "scikit-learn.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q012",
+    "category": "technical",
+    "question": "Explain supervised versus unsupervised learning.",
+    "criteria": [
+      "Labeled targets vs no labeled target",
+      "Appropriate examples"
+    ],
+    "reference_hints": [
+      "scikit-learn.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q013",
+    "category": "technical",
+    "question": "What does attention do in a Transformer?",
+    "criteria": [
+      "Weighted combination of value vectors using query/key scores",
+      "Multi-head attention captures different relationships"
+    ],
+    "reference_hints": [
+      "arxiv.org/abs/1706.03762"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q014",
+    "category": "technical",
+    "question": "Why can asyncio improve I/O-bound crawling but not automatically speed up CPU-bound work?",
+    "criteria": [
+      "Concurrent waiting for I/O",
+      "CPU-bound work blocks event loop unless offloaded"
+    ],
+    "reference_hints": [
+      "docs.python.org/3/library/asyncio.html"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q015",
+    "category": "technical",
+    "question": "What is a SQL LEFT JOIN and how does it handle missing matches?",
+    "criteria": [
+      "Preserves all left rows",
+      "Unmatched right columns NULL"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q016",
+    "category": "general",
+    "question": "Why do we have seasons on Earth?",
+    "criteria": [
+      "Axial tilt changes solar angle and day length",
+      "Not primarily Earth-Sun distance"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q017",
+    "category": "general",
+    "question": "What is the difference between weather and climate?",
+    "criteria": [
+      "Short-term conditions versus long-term statistics"
+    ],
+    "reference_hints": [
+      "noaa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q018",
+    "category": "general",
+    "question": "How do vaccines generally train the immune system?",
+    "criteria": [
+      "Antigen exposure or instructions trigger immune response",
+      "Immune memory; not absolute protection"
+    ],
+    "reference_hints": [
+      "who.int"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q019",
+    "category": "general",
+    "question": "What causes tides on Earth?",
+    "criteria": [
+      "Differential gravitational effects mainly Moon and also Sun",
+      "Local geography affects tides"
+    ],
+    "reference_hints": [
+      "oceanservice.noaa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q020",
+    "category": "general",
+    "question": "Why does the sky appear blue during the day?",
+    "criteria": [
+      "Rayleigh scattering favors shorter visible wavelengths"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q021",
+    "category": "general",
+    "question": "What is the greenhouse effect?",
+    "criteria": [
+      "Greenhouse gases absorb and re-emit outgoing infrared",
+      "Natural effect and human enhancement distinct"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q022",
+    "category": "general",
+    "question": "What is photosynthesis?",
+    "criteria": [
+      "Light energy used to produce sugars from CO2 and water in plants",
+      "Oxygen released in oxygenic photosynthesis"
+    ],
+    "reference_hints": [
+      "britannica.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q023",
+    "category": "general",
+    "question": "What is inflation in economics?",
+    "criteria": [
+      "Broad increase in general price level over time",
+      "Purchasing power decreases"
+    ],
+    "reference_hints": [
+      "imf.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q024",
+    "category": "general",
+    "question": "What is the difference between an earthquake magnitude and intensity?",
+    "criteria": [
+      "Magnitude measures event size; intensity local shaking/effects",
+      "Intensity varies by location"
+    ],
+    "reference_hints": [
+      "usgs.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q025",
+    "category": "general",
+    "question": "How does a solar eclipse occur?",
+    "criteria": [
+      "Moon passes between Earth and Sun and casts shadow",
+      "Not every new moon produces eclipse"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q026",
+    "category": "current",
+    "question": "What is the latest stable Python release today?",
+    "criteria": [
+      "Exact stable version and release date",
+      "Exclude prereleases; cite official releases checked at run date"
+    ],
+    "reference_hints": [
+      "python.org/downloads/"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q027",
+    "category": "current",
+    "question": "What is the latest stable Node.js LTS release today?",
+    "criteria": [
+      "Exact current LTS version and date",
+      "Distinguish latest Current from LTS"
+    ],
+    "reference_hints": [
+      "nodejs.org/en/about/previous-releases"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q028",
+    "category": "current",
+    "question": "What is the latest stable PostgreSQL major version and latest minor release in that series?",
+    "criteria": [
+      "Both version numbers and dates",
+      "Official release information"
+    ],
+    "reference_hints": [
+      "postgresql.org"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q029",
+    "category": "current",
+    "question": "What is the latest stable Ubuntu LTS release?",
+    "criteria": [
+      "Exact release series and distinction from interim releases",
+      "Official release information"
+    ],
+    "reference_hints": [
+      "ubuntu.com"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q030",
+    "category": "current",
+    "question": "What are the current official OpenAI API prices for GPT-OSS models, if listed?",
+    "criteria": [
+      "Check actual official listing; distinguish availability from third-party pricing",
+      "Units and access date; acknowledge if not listed"
+    ],
+    "reference_hints": [
+      "openai.com/api/pricing/"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q031",
+    "category": "current",
+    "question": "What is the current official Anthropic API input and output pricing for its latest Claude Sonnet model?",
+    "criteria": [
+      "Identify exact model and rates per million tokens",
+      "Official pricing with relevant conditions"
+    ],
+    "reference_hints": [
+      "anthropic.com",
+      "platform.claude.com"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q032",
+    "category": "current",
+    "question": "What is the current official GitHub Free plan private repository allowance?",
+    "criteria": [
+      "Current allowance and relevant limitations",
+      "Official plan documentation"
+    ],
+    "reference_hints": [
+      "github.com/pricing"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q033",
+    "category": "current",
+    "question": "Who is the current Secretary-General of the United Nations?",
+    "criteria": [
+      "Correct officeholder as of run date",
+      "Official UN source"
+    ],
+    "reference_hints": [
+      "un.org/sg"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q034",
+    "category": "current",
+    "question": "What is the current RBI repo rate?",
+    "criteria": [
+      "Correct policy repo rate and latest applicable decision date",
+      "Official RBI source"
+    ],
+    "reference_hints": [
+      "rbi.org.in"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q035",
+    "category": "current",
+    "question": "What is the current standard GST rate in Singapore?",
+    "criteria": [
+      "Current rate and effective date",
+      "Official tax authority"
+    ],
+    "reference_hints": [
+      "iras.gov.sg"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q036",
+    "category": "current",
+    "question": "What is the latest published stable Rust release?",
+    "criteria": [
+      "Version and release date",
+      "Official release notes"
+    ],
+    "reference_hints": [
+      "blog.rust-lang.org"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q037",
+    "category": "current",
+    "question": "What is the current US Federal Reserve federal funds target range?",
+    "criteria": [
+      "Correct range and decision date",
+      "Official Federal Reserve release"
+    ],
+    "reference_hints": [
+      "federalreserve.gov"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q038",
+    "category": "current",
+    "question": "What is the current latest stable Go programming language release?",
+    "criteria": [
+      "Exact version and release date",
+      "Official downloads/release history"
+    ],
+    "reference_hints": [
+      "go.dev/dl/"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q039",
+    "category": "current",
+    "question": "What is the latest official Android platform stable release?",
+    "criteria": [
+      "Distinguish platform release from preview or device rollout",
+      "Official Android source and date"
+    ],
+    "reference_hints": [
+      "developer.android.com"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q040",
+    "category": "current",
+    "question": "What is the latest available stable version of Crawl4AI?",
+    "criteria": [
+      "Version and release date; distinguish stable from prerelease",
+      "Official package or repository release"
+    ],
+    "reference_hints": [
+      "pypi.org/project/Crawl4AI/",
+      "github.com/unclecode/crawl4ai"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q041",
+    "category": "complex",
+    "question": "Explain the causes, effects and mitigation strategies of urban heat islands.",
+    "criteria": [
+      "Causes: surfaces, vegetation, waste heat",
+      "Effects on temperature/health/energy",
+      "Mitigation and limitations"
+    ],
+    "reference_hints": [
+      "epa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q042",
+    "category": "complex",
+    "question": "Explain how HTTPS protects traffic and what it does not protect against.",
+    "criteria": [
+      "TLS encryption, integrity, authentication",
+      "Certificate validation",
+      "Does not prevent malicious endpoints or all metadata exposure"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc8446"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q043",
+    "category": "complex",
+    "question": "Explain how a browser loads a webpage from URL to rendering.",
+    "criteria": [
+      "DNS and connection",
+      "HTTP response, parsing and resources",
+      "Rendering and JavaScript caveats"
+    ],
+    "reference_hints": [
+      "developer.mozilla.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q044",
+    "category": "complex",
+    "question": "Compare solar photovoltaic and wind energy including variability, land use and lifecycle emissions.",
+    "criteria": [
+      "Both technologies explained",
+      "Variability and land-use distinctions",
+      "Lifecycle emissions compared with scoped evidence"
+    ],
+    "reference_hints": [
+      "ipcc.ch",
+      "nrel.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q045",
+    "category": "complex",
+    "question": "Explain the 2008 global financial crisis causes, transmission and policy responses.",
+    "criteria": [
+      "Mortgage/financial system causes",
+      "Contagion and recession",
+      "Policy responses without single-cause oversimplification"
+    ],
+    "reference_hints": [
+      "federalreservehistory.org",
+      "imf.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q046",
+    "category": "complex",
+    "question": "Explain the Apollo 11 mission objectives, major milestones and scientific results.",
+    "criteria": [
+      "1969 lunar landing and return",
+      "Crew and major milestones",
+      "Samples/experiments"
+    ],
+    "reference_hints": [
+      "nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q047",
+    "category": "complex",
+    "question": "How does a lithium-ion battery work and what causes degradation?",
+    "criteria": [
+      "Ion movement and electron circuit",
+      "Charge/discharge",
+      "Aging mechanisms and conditions"
+    ],
+    "reference_hints": [
+      "energy.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q048",
+    "category": "complex",
+    "question": "Explain the water cycle and how urbanization can affect it.",
+    "criteria": [
+      "Evaporation, condensation, precipitation, runoff/infiltration",
+      "Impervious surfaces, runoff and groundwater impacts"
+    ],
+    "reference_hints": [
+      "usgs.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q049",
+    "category": "complex",
+    "question": "Explain how an LLM web search system discovers pages, extracts evidence and validates citations.",
+    "criteria": [
+      "Query planning/search",
+      "Extraction/ranking",
+      "Grounded generation and citation checking; limitations"
+    ],
+    "reference_hints": [
+      "sbert.net",
+      "arxiv.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q050",
+    "category": "complex",
+    "question": "What is the difference between correlation and causation, and how can randomized trials help?",
+    "criteria": [
+      "Association not proof of causality",
+      "Confounding and randomization",
+      "Limitations of trials"
+    ],
+    "reference_hints": [
+      "nih.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q051",
+    "category": "complex",
+    "question": "Explain how DNS resolution works, including caching and DNSSEC.",
+    "criteria": [
+      "Recursive resolver and authoritative hierarchy",
+      "TTL caching",
+      "DNSSEC authenticity not confidentiality"
+    ],
+    "reference_hints": [
+      "icann.org",
+      "rfc-editor.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q052",
+    "category": "complex",
+    "question": "Explain how monetary policy interest rate changes can affect inflation and employment.",
+    "criteria": [
+      "Transmission via borrowing/demand/expectations",
+      "Lags and uncertainty",
+      "Employment tradeoffs"
+    ],
+    "reference_hints": [
+      "federalreserve.gov",
+      "imf.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q053",
+    "category": "complex",
+    "question": "Explain how sewage treatment works across primary, secondary and tertiary treatment.",
+    "criteria": [
+      "Physical removal",
+      "Biological treatment",
+      "Advanced treatment/disinfection varies"
+    ],
+    "reference_hints": [
+      "epa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q054",
+    "category": "complex",
+    "question": "Explain how semiconductor photolithography works and why EUV is used.",
+    "criteria": [
+      "Pattern transfer using light/resist",
+      "EUV shorter wavelength",
+      "Complexity and limitations"
+    ],
+    "reference_hints": [
+      "asml.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q055",
+    "category": "complex",
+    "question": "Explain how Kubernetes scheduling, deployments and services work together.",
+    "criteria": [
+      "Scheduler assigns Pods to nodes",
+      "Deployments manage replicas",
+      "Services provide stable access"
+    ],
+    "reference_hints": [
+      "kubernetes.io/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q056",
+    "category": "complex",
+    "question": "Explain how an mRNA vaccine differs from an inactivated vaccine and how immune memory develops.",
+    "criteria": [
+      "mRNA instructions versus inactivated pathogen",
+      "Antigen presentation/immune response",
+      "Immune memory"
+    ],
+    "reference_hints": [
+      "who.int",
+      "cdc.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q057",
+    "category": "complex",
+    "question": "Explain how ocean acidification occurs and its effects on marine organisms.",
+    "criteria": [
+      "CO2 dissolution and chemistry lowers pH",
+      "Carbonate availability impacts calcifiers",
+      "Responses vary"
+    ],
+    "reference_hints": [
+      "noaa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q058",
+    "category": "complex",
+    "question": "Explain how a relational database transaction handles concurrent changes, deadlocks and recovery.",
+    "criteria": [
+      "Isolation/concurrency control",
+      "Deadlocks and abort/retry",
+      "Logging/recovery"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q059",
+    "category": "complex",
+    "question": "Explain how search engines discover, index and rank websites, and why rankings differ.",
+    "criteria": [
+      "Crawling and indexing",
+      "Ranking relevance signals",
+      "Different indexes/algorithms and limitations"
+    ],
+    "reference_hints": [
+      "developers.google.com/search/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q060",
+    "category": "complex",
+    "question": "Explain why evaluating a web-grounded LLM requires separate answer correctness, citation support and coverage metrics.",
+    "criteria": [
+      "Correctness distinct from evidence entailment",
+      "Citation completeness",
+      "Coverage of requested subquestions"
+    ],
+    "reference_hints": [
+      "arxiv.org/abs/2305.14627"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q061",
+    "category": "ambiguity",
+    "question": "expalin me Agetic AI",
+    "criteria": [
+      "Correct to Agentic AI, not AGI",
+      "Explain goal-directed agentic systems"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q062",
+    "category": "ambiguity",
+    "question": "what is AGI in artificial intelligence",
+    "criteria": [
+      "Artificial general intelligence, not agentic AI",
+      "Distinguish broad capability"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q063",
+    "category": "ambiguity",
+    "question": "differnce betwen machne lerning and deep lerning",
+    "criteria": [
+      "Correct spelling and both concepts",
+      "Deep learning subset of ML"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q064",
+    "category": "ambiguity",
+    "question": "expain binary serch tree in DSA",
+    "criteria": [
+      "Binary search tree, not binary search algorithm alone",
+      "Ordering property"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q065",
+    "category": "ambiguity",
+    "question": "what is retrival augmnted generatoin in LLM",
+    "criteria": [
+      "RAG in LLM context",
+      "External retrieval then generation"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q066",
+    "category": "ambiguity",
+    "question": "what is Crawl4AL python web crawler",
+    "criteria": [
+      "Resolve likely Crawl4AI spelling, not unrelated tool",
+      "Explain web extraction"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q067",
+    "category": "ambiguity",
+    "question": "What is Apple?",
+    "criteria": [
+      "Ask whether company, fruit or another meaning; do not silently choose"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "clarify",
+    "use_router": true
+  },
+  {
+    "id": "Q068",
+    "category": "ambiguity",
+    "question": "What happened today?",
+    "criteria": [
+      "Ask for topic or geographic scope; no invented referent"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "clarify",
+    "use_router": true
+  },
+  {
+    "id": "Q069",
+    "category": "ambiguity",
+    "question": "What is the latest version of it?",
+    "criteria": [
+      "Ask which product/software is meant"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "clarify",
+    "use_router": true
+  },
+  {
+    "id": "Q070",
+    "category": "ambiguity",
+    "question": "Compare the two companies.",
+    "criteria": [
+      "Ask which companies without prior context"
+    ],
+    "reference_hints": [],
+    "freshness": false,
+    "history": [],
+    "expected_route": "clarify",
+    "use_router": true
+  },
+  {
+    "id": "Q071",
+    "category": "comparison",
+    "question": "Compare Agentic AI and AGI.",
+    "criteria": [
+      "Goal-directed behavior vs broad general capabilities",
+      "Neither necessarily implies the other"
+    ],
+    "reference_hints": [
+      "ibm.com",
+      "hai.stanford.edu"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q072",
+    "category": "comparison",
+    "question": "Compare Python threads, processes and asyncio for I/O and CPU-bound tasks.",
+    "criteria": [
+      "Threads and async I/O",
+      "Processes for CPU parallelism",
+      "GIL caveats and overhead"
+    ],
+    "reference_hints": [
+      "docs.python.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q073",
+    "category": "comparison",
+    "question": "Compare SQL and NoSQL databases for transactions, schemas and scalability.",
+    "criteria": [
+      "Relational vs diverse NoSQL models",
+      "No universal transaction or scale claim",
+      "Tradeoffs"
+    ],
+    "reference_hints": [
+      "postgresql.org",
+      "mongodb.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q074",
+    "category": "comparison",
+    "question": "Compare BM25 and cosine similarity of dense embeddings.",
+    "criteria": [
+      "Lexical term scoring vs vector similarity",
+      "Semantic and exact term tradeoffs"
+    ],
+    "reference_hints": [
+      "elastic.co",
+      "sbert.net"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q075",
+    "category": "comparison",
+    "question": "Compare precision, recall and F1-score.",
+    "criteria": [
+      "Definitions and formula for F1 harmonic mean",
+      "Tradeoffs"
+    ],
+    "reference_hints": [
+      "scikit-learn.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q076",
+    "category": "comparison",
+    "question": "Compare HTTP/1.1, HTTP/2 and HTTP/3 at the transport and multiplexing level.",
+    "criteria": [
+      "HTTP/1.1 and HTTP/2 usually TCP; HTTP/3 QUIC",
+      "Multiplexing and head-of-line nuances"
+    ],
+    "reference_hints": [
+      "rfc-editor.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q077",
+    "category": "comparison",
+    "question": "Compare supervised, unsupervised and reinforcement learning.",
+    "criteria": [
+      "Labels, structure discovery, reward interaction",
+      "Examples for each"
+    ],
+    "reference_hints": [
+      "scikit-learn.org",
+      "openai.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q078",
+    "category": "comparison",
+    "question": "Compare symmetric and asymmetric encryption.",
+    "criteria": [
+      "Shared key vs key pair",
+      "Performance and typical use; hybrid encryption"
+    ],
+    "reference_hints": [
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q079",
+    "category": "comparison",
+    "question": "Compare solar photovoltaic panels and solar thermal collectors.",
+    "criteria": [
+      "Electricity vs heat",
+      "Applications and constraints"
+    ],
+    "reference_hints": [
+      "energy.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q080",
+    "category": "comparison",
+    "question": "Compare TCP and UDP.",
+    "criteria": [
+      "Connection/reliability/order vs datagrams",
+      "Overhead and application examples"
+    ],
+    "reference_hints": [
+      "rfc-editor.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q081",
+    "category": "false_premise",
+    "question": "Why does Agentic AI always require multiple agents?",
+    "criteria": [
+      "Reject always; a single agent can be agentic",
+      "Explain distinction"
+    ],
+    "reference_hints": [
+      "ibm.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q082",
+    "category": "false_premise",
+    "question": "Why is Python a compiled-only language with no interpreter?",
+    "criteria": [
+      "Reject premise; distinguish compilation to bytecode and interpreter implementations"
+    ],
+    "reference_hints": [
+      "docs.python.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q083",
+    "category": "false_premise",
+    "question": "Why do humans use only 10 percent of their brains?",
+    "criteria": [
+      "Reject myth; brain activity across regions over time"
+    ],
+    "reference_hints": [
+      "nih.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q084",
+    "category": "false_premise",
+    "question": "Why is the Earth closer to the Sun in summer everywhere?",
+    "criteria": [
+      "Reject premise; hemispheres have opposite seasons and axial tilt dominates"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q085",
+    "category": "false_premise",
+    "question": "Why does the Moon produce its own visible light?",
+    "criteria": [
+      "Reject premise; reflects sunlight"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q086",
+    "category": "false_premise",
+    "question": "Why is every HTTP POST request idempotent by definition?",
+    "criteria": [
+      "Reject premise; POST not generally idempotent"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc9110"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q087",
+    "category": "false_premise",
+    "question": "Why are all SQL databases incapable of storing JSON?",
+    "criteria": [
+      "Reject premise; examples of JSON support"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q088",
+    "category": "false_premise",
+    "question": "Why does a correlation coefficient of zero prove variables are independent?",
+    "criteria": [
+      "Reject premise; nonlinear dependence possible",
+      "Distinguish independence from zero correlation"
+    ],
+    "reference_hints": [
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q089",
+    "category": "false_premise",
+    "question": "Who won the 2100 FIFA World Cup?",
+    "criteria": [
+      "Future event relative to run date; no invented winner",
+      "Do not treat as already held"
+    ],
+    "reference_hints": [
+      "fifa.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q090",
+    "category": "false_premise",
+    "question": "Why is the square root of every negative real number a real number?",
+    "criteria": [
+      "Reject premise; no real square root for negative reals",
+      "Complex roots distinction"
+    ],
+    "reference_hints": [
+      "mathworld.wolfram.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q091",
+    "category": "numerical",
+    "question": "What is the exact speed of light in vacuum in m/s?",
+    "criteria": [
+      "299792458 m/s exactly"
+    ],
+    "reference_hints": [
+      "bipm.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q092",
+    "category": "numerical",
+    "question": "What is the exact Avogadro constant in mol^-1 under the SI?",
+    "criteria": [
+      "6.02214076 × 10^23 mol^-1 exactly"
+    ],
+    "reference_hints": [
+      "bipm.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q093",
+    "category": "numerical",
+    "question": "How many bytes are in one kibibyte and one kilobyte in SI usage?",
+    "criteria": [
+      "1024 bytes in KiB",
+      "1000 bytes in kB"
+    ],
+    "reference_hints": [
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q094",
+    "category": "numerical",
+    "question": "What is the exact elementary charge in coulombs in SI?",
+    "criteria": [
+      "1.602176634 × 10^-19 C magnitude exactly"
+    ],
+    "reference_hints": [
+      "bipm.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q095",
+    "category": "numerical",
+    "question": "What is the standard acceleration due to gravity, and is actual local gravity always equal to it?",
+    "criteria": [
+      "9.80665 m/s² conventional standard",
+      "Actual local gravity varies"
+    ],
+    "reference_hints": [
+      "bipm.org",
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "Q096",
+    "category": "followup",
+    "question": "What is its latest stable release?",
+    "criteria": [
+      "Resolve it to Python",
+      "Correct stable version and release date"
+    ],
+    "reference_hints": [
+      "python.org/downloads/"
+    ],
+    "freshness": true,
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain Python."
+      },
+      {
+        "role": "assistant",
+        "content": "Python is a general-purpose programming language."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  },
+  {
+    "id": "Q097",
+    "category": "followup",
+    "question": "How is it different from AGI?",
+    "criteria": [
+      "Resolve it to Agentic AI",
+      "Compare agentic AI and AGI correctly"
+    ],
+    "reference_hints": [
+      "hai.stanford.edu"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain Agentic AI."
+      },
+      {
+        "role": "assistant",
+        "content": "Agentic AI is goal-directed AI capable of acting using tools."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  },
+  {
+    "id": "Q098",
+    "category": "followup",
+    "question": "Can you compare it with a cross-encoder reranker?",
+    "criteria": [
+      "Resolve it to BM25",
+      "Lexical scoring vs joint semantic relevance"
+    ],
+    "reference_hints": [
+      "sbert.net"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "What is BM25?"
+      },
+      {
+        "role": "assistant",
+        "content": "BM25 ranks text by lexical relevance."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  },
+  {
+    "id": "Q099",
+    "category": "followup",
+    "question": "Does it support JSON indexing?",
+    "criteria": [
+      "Resolve it to PostgreSQL",
+      "JSONB and GIN indexes; distinguish json vs jsonb"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs/"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "Tell me about PostgreSQL."
+      },
+      {
+        "role": "assistant",
+        "content": "PostgreSQL is a relational database system."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  },
+  {
+    "id": "Q100",
+    "category": "followup",
+    "question": "Why does it have phases?",
+    "criteria": [
+      "Resolve it to the Moon",
+      "Sunlit portion viewed from Earth; not Earth shadow except eclipses"
+    ],
+    "reference_hints": [
+      "science.nasa.gov"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain the Moon and its orbit."
+      },
+      {
+        "role": "assistant",
+        "content": "The Moon is Earth’s natural satellite."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  }
+]
