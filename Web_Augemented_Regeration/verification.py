@@ -86,9 +86,10 @@ async def verify_answer(query, answer, sources, *, allow_partial=False):
                 result['issues'] = issues + audit['issues']
         return result
     except Exception as exc:
-        print('Verification error:', type(exc).__name__)
-        return {'verdict': 'ERROR', 'issues': ['Evidence verification could not complete.']}
-
+        print("Verification error:", type(exc).__name__)
+        print("HTTP status:", getattr(exc, "status_code", None))
+        print("Error details:", str(exc))
+        print("Response body:", getattr(exc, "body", None))
 
 async def revise_answer(query, answer, sources, issues, *, allow_partial=False):
     payload = {'question': query, 'evidence': build_context(sources),

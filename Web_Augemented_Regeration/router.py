@@ -59,8 +59,12 @@ async def route_message(question, history, forced_route=None):
         data = json.loads(response.choices[0].message.content)
         route = data['route']
         mode = data['mode']
-        if route not in ('direct', 'web', 'clarify') or mode not in BUDGETS:
-            raise ValueError('Invalid route or mode')
+        if route not in ('direct', 'web', 'clarify'):
+            raise ValueError('Invalid route')
+        if route == 'direct':
+            mode = mode if mode in BUDGETS else 'quick'
+        elif mode not in BUDGETS:
+            raise ValueError('Invalid mode')
         if forced_route and route not in (forced_route, 'clarify'):
             raise ValueError('Router did not respect the requested route')
         resolved = data['query']
