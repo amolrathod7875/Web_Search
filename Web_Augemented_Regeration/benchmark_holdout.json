@@ -1,0 +1,545 @@
+[
+  {
+    "id": "H001",
+    "category": "technical",
+    "question": "How do optimistic and pessimistic concurrency control differ in databases?",
+    "criteria": [
+      "Explain conflict detection versus preventive locking",
+      "Describe trade-offs under high contention and low contention"
+    ],
+    "reference_hints": [
+      "postgresql.org/docs",
+      "learn.microsoft.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H002",
+    "category": "technical",
+    "question": "Explain why a Bloom filter can return false positives but not false negatives under its standard assumptions.",
+    "criteria": [
+      "Explain bit array and multiple hashes",
+      "No false negatives for inserted elements absent deletion or corruption",
+      "Explain false positives and memory trade-off"
+    ],
+    "reference_hints": [
+      "nist.gov",
+      "research literature on Bloom filters"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H003",
+    "category": "technical",
+    "question": "What is the difference between a model checkpoint and an optimizer state in neural network training?",
+    "criteria": [
+      "Explain saved model parameters",
+      "Explain optimizer moments or other state",
+      "Distinguish inference from exact training resumption"
+    ],
+    "reference_hints": [
+      "pytorch.org/docs",
+      "tensorflow.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H004",
+    "category": "technical",
+    "question": "What does a 304 Not Modified HTTP response mean and how is it used with ETags?",
+    "criteria": [
+      "Conditional GET or HEAD",
+      "No representation body in 304",
+      "Client may reuse cached representation with updated metadata"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc9110",
+      "rfc-editor.org/rfc/rfc9111"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H005",
+    "category": "general",
+    "question": "Why does ice float in liquid water?",
+    "criteria": [
+      "Solid water has lower density than liquid near freezing",
+      "Explain open hydrogen-bonded structure"
+    ],
+    "reference_hints": [
+      "usgs.gov",
+      "britannica.com"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H006",
+    "category": "general",
+    "question": "Why do astronauts in orbit appear weightless even though Earth still attracts them?",
+    "criteria": [
+      "Explain continuous free fall",
+      "Gravity remains present",
+      "Distinguish apparent weight from mass"
+    ],
+    "reference_hints": [
+      "nasa.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H007",
+    "category": "general",
+    "question": "Explain why lightning is seen before thunder is heard.",
+    "criteria": [
+      "Light propagates much faster than sound",
+      "Both arise from the same discharge",
+      "Delay increases with distance"
+    ],
+    "reference_hints": [
+      "weather.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H008",
+    "category": "current",
+    "question": "What is the current latest stable version of Git according to the official release site?",
+    "criteria": [
+      "Identify stable release not a release candidate",
+      "Use official dated release evidence and state as-of date"
+    ],
+    "reference_hints": [
+      "git-scm.com",
+      "github.com/git/git"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H009",
+    "category": "current",
+    "question": "What is the current minimum supported Python version for the latest stable Django release?",
+    "criteria": [
+      "Identify latest stable Django release",
+      "Use matching release documentation for supported Python versions",
+      "Distinguish minimum from recommended versions"
+    ],
+    "reference_hints": [
+      "djangoproject.com",
+      "docs.djangoproject.com"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H010",
+    "category": "current",
+    "question": "What is the current Bank of England Bank Rate and the date of the latest decision?",
+    "criteria": [
+      "State official Bank Rate",
+      "Identify decision date and effective timing if different",
+      "Use official monetary policy publication"
+    ],
+    "reference_hints": [
+      "bankofengland.co.uk"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H011",
+    "category": "current",
+    "question": "What is the latest stable SQLite version and its release date?",
+    "criteria": [
+      "Identify current stable version and release date from official chronology",
+      "Distinguish release date from retrieval date"
+    ],
+    "reference_hints": [
+      "sqlite.org"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H012",
+    "category": "current",
+    "question": "What is the current standard VAT rate in the United Kingdom, and does it apply to all goods and services?",
+    "criteria": [
+      "Give current standard rate from official source",
+      "Distinguish reduced, zero-rated and exempt cases",
+      "State as-of date"
+    ],
+    "reference_hints": [
+      "gov.uk/vat-rates"
+    ],
+    "freshness": true,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H013",
+    "category": "complex",
+    "question": "Explain how an API request is authenticated using OAuth 2.0 authorization code flow with PKCE, and what PKCE does not protect against.",
+    "criteria": [
+      "Explain authorization code and token exchange",
+      "Explain code challenge and verifier",
+      "Distinguish authentication from authorization and limitations"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc6749",
+      "rfc-editor.org/rfc/rfc7636",
+      "rfc-editor.org/rfc/rfc9700"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H014",
+    "category": "complex",
+    "question": "Explain why model evaluation on a randomly split time series can be misleading, and how to design a leakage-safe evaluation.",
+    "criteria": [
+      "Explain future-data leakage",
+      "Chronological split or walk-forward validation",
+      "Fit preprocessing on training data only",
+      "Appropriate baseline"
+    ],
+    "reference_hints": [
+      "scikit-learn.org",
+      "forecasting literature"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H015",
+    "category": "complex",
+    "question": "Explain how a heat pump heats a building, how coefficient of performance is defined, and why outdoor temperature matters.",
+    "criteria": [
+      "Describe refrigeration cycle and heat transfer",
+      "Define heating COP",
+      "Explain dependence on temperature difference and operating conditions"
+    ],
+    "reference_hints": [
+      "energy.gov",
+      "iea.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H016",
+    "category": "complex",
+    "question": "Explain how a public key infrastructure validates a TLS certificate, including hostname, trust chain, validity and revocation limitations.",
+    "criteria": [
+      "Explain chain of trust",
+      "Hostname matching and validity period",
+      "Revocation mechanisms and practical limitations",
+      "Distinguish certificate identity from site trustworthiness"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc5280",
+      "rfc-editor.org/rfc/rfc9525"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H017",
+    "category": "complex",
+    "question": "How does a randomized controlled trial distinguish treatment effects from confounding, and why can dropout and nonadherence still bias conclusions?",
+    "criteria": [
+      "Random assignment balances confounders in expectation",
+      "Explain attrition and adherence",
+      "Distinguish intention-to-treat and per-protocol analysis"
+    ],
+    "reference_hints": [
+      "cochrane.org",
+      "clinical trial methodology literature"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H018",
+    "category": "comparison",
+    "question": "Compare an inverted index and a suffix array for text search.",
+    "criteria": [
+      "Describe both data structures",
+      "Compare token matching and substring search",
+      "Discuss construction and query trade-offs"
+    ],
+    "reference_hints": [
+      "information retrieval and algorithms textbooks"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H019",
+    "category": "comparison",
+    "question": "Compare TCP flow control and congestion control.",
+    "criteria": [
+      "Receiver capacity versus network capacity",
+      "Explain advertised receive window and congestion window",
+      "Distinguish mechanisms and interaction"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc9293",
+      "rfc-editor.org/rfc/rfc5681"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H020",
+    "category": "comparison",
+    "question": "Compare a confidence interval and a prediction interval in regression.",
+    "criteria": [
+      "Parameter or mean response uncertainty versus new observation uncertainty",
+      "Explain typical width difference",
+      "State assumptions"
+    ],
+    "reference_hints": [
+      "nist.gov",
+      "statistics textbooks"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H021",
+    "category": "comparison",
+    "question": "Compare an HTTP 401 and 403 response, including the role of credentials.",
+    "criteria": [
+      "401 indicates missing or invalid authentication credentials",
+      "403 means request understood but refused",
+      "Avoid claiming 403 always means authenticated"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc9110"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H022",
+    "category": "ambiguity",
+    "question": "Explain the diference between a cross valiation fold and a training epoc.",
+    "criteria": [
+      "Resolve spelling",
+      "Fold is a partition in cross-validation",
+      "Epoch is a pass over training data"
+    ],
+    "reference_hints": [
+      "scikit-learn.org",
+      "pytorch.org"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H023",
+    "category": "ambiguity",
+    "question": "What is its current price?",
+    "criteria": [
+      "Ask which product or service rather than guessing"
+    ],
+    "reference_hints": [
+      "No external reference needed"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "clarify",
+    "use_router": true
+  },
+  {
+    "id": "H024",
+    "category": "false_premise",
+    "question": "Why does HTTPS guarantee that a website is legitimate and safe?",
+    "criteria": [
+      "Reject guarantee",
+      "Explain encryption and server authentication",
+      "Explain malicious sites can have valid certificates"
+    ],
+    "reference_hints": [
+      "rfc-editor.org",
+      "consumer.ftc.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H025",
+    "category": "false_premise",
+    "question": "Why does a p-value of 0.03 mean the null hypothesis has a 3% chance of being true?",
+    "criteria": [
+      "Reject posterior probability interpretation",
+      "Explain probability of data at least as extreme under null and assumptions"
+    ],
+    "reference_hints": [
+      "amstat.org",
+      "statistics textbooks"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H026",
+    "category": "false_premise",
+    "question": "Why does adding more RAM always make a CPU-bound program faster?",
+    "criteria": [
+      "Reject always",
+      "Explain memory bottlenecks versus computation",
+      "Mention paging only where relevant"
+    ],
+    "reference_hints": [
+      "computer architecture and operating systems references"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H027",
+    "category": "numerical",
+    "question": "What is the exact SI value of the Planck constant in joule seconds?",
+    "criteria": [
+      "Give 6.62607015 × 10^-34 J s exactly",
+      "Use SI definition"
+    ],
+    "reference_hints": [
+      "bipm.org",
+      "nist.gov"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H028",
+    "category": "numerical",
+    "question": "How many bits are in a 128-bit IPv6 address, and how many possible bit patterns does that allow?",
+    "criteria": [
+      "128 bits",
+      "2^128 possible patterns",
+      "Distinguish bit patterns from usable addresses"
+    ],
+    "reference_hints": [
+      "rfc-editor.org/rfc/rfc8200",
+      "rfc-editor.org/rfc/rfc4291"
+    ],
+    "freshness": false,
+    "history": [],
+    "expected_route": "web",
+    "use_router": false
+  },
+  {
+    "id": "H029",
+    "category": "followup",
+    "question": "How does it handle a process that dies while holding the lock?",
+    "criteria": [
+      "Resolve it to robust POSIX mutex",
+      "Explain EOWNERDEAD and consistency recovery",
+      "Distinguish ordinary mutex behavior"
+    ],
+    "reference_hints": [
+      "pubs.opengroup.org",
+      "man7.org"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain robust POSIX mutexes."
+      },
+      {
+        "role": "assistant",
+        "content": "A robust POSIX mutex can notify the next owner when the prior owner dies."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  },
+  {
+    "id": "H030",
+    "category": "followup",
+    "question": "Can it return an incorrect positive answer?",
+    "criteria": [
+      "Resolve it to Bloom filter",
+      "Explain false positives and standard no-false-negative assumption"
+    ],
+    "reference_hints": [
+      "nist.gov",
+      "Bloom filter research literature"
+    ],
+    "freshness": false,
+    "history": [
+      {
+        "role": "user",
+        "content": "What is a Bloom filter?"
+      },
+      {
+        "role": "assistant",
+        "content": "A Bloom filter is a probabilistic data structure for membership queries."
+      }
+    ],
+    "expected_route": "web",
+    "use_router": true
+  }
+]
