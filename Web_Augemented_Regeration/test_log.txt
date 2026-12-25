@@ -1,3 +1,15 @@
+test_actual_selector_mocked_bge (test_v15.ReplayTests.test_actual_selector_mocked_bge) ... ok
+test_altered_passage_rejected (test_v15.ReplayTests.test_altered_passage_rejected) ... ok
+test_duplicate_source (test_v15.ReplayTests.test_duplicate_source) ... ok
+test_empty_snapshot (test_v15.ReplayTests.test_empty_snapshot) ... ok
+test_fallback_rejected (test_v15.ReplayTests.test_fallback_rejected) ... ok
+test_formula_cells (test_v15.ReplayTests.test_formula_cells) ... ok
+test_incomplete_review_rejected (test_v15.ReplayTests.test_incomplete_review_rejected) ... ok
+test_no_relevant_pool (test_v15.ReplayTests.test_no_relevant_pool) ... ok
+test_query_dedup (test_v15.ReplayTests.test_query_dedup) ... ok
+test_review_and_metrics (test_v15.ReplayTests.test_review_and_metrics) ... ok
+test_same_inputs_and_restore_env (test_v15.ReplayTests.test_same_inputs_and_restore_env) ... ok
+test_tamper (test_v15.ReplayTests.test_tamper) ... ok
 test_bootstrap (test_v14.V14Tests.test_bootstrap) ... ok
 test_changed_question (test_v14.V14Tests.test_changed_question) ... ok
 test_count_pair_denominators (test_v14.V14Tests.test_count_pair_denominators) ... ok
@@ -113,7 +125,9 @@ test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
 test_memory (test_v7.V7Tests.test_memory) ... ok
 test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
 test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
-test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Optimized query: Price and storage?
+test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Evidence: 3 passages | shortlist 3 | selected 1 | bm25
+Evidence: 3 passages | shortlist 3 | selected 1 | bge
+Optimized query: Price and storage?
 Research objective: Original user request | Price and storage?
 
 --- RESEARCH ROUND 1/3 ---
@@ -227,7 +241,7 @@ Hello worldok
 test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
 
 ----------------------------------------------------------------------
-Ran 117 tests in 0.355s
+Ran 129 tests in 0.308s
 
 OK
 
