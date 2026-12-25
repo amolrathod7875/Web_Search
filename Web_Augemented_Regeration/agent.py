@@ -7,6 +7,8 @@ from collections import defaultdict
 from query import rewrite_query
 from planner import plan_initial_queries
 from fusion import url_key, select_with_coverage
+from freshness import temporal_window
+from source_quality import choose_diverse
 from search import multi_query_search
 from ranking import rank_websites
 from crawl import crawl_web
@@ -86,6 +88,7 @@ async def run_agent(query, max_rounds=3):
 
     timings = defaultdict(float)
     searched_queries = []
+    time_filter = temporal_window(query)
     found_urls = set()
     attempted_urls = set()
     collected = {}
@@ -113,6 +116,7 @@ async def run_agent(query, max_rounds=3):
             "rounds": rounds,
             "queries": searched_queries,
             "research_plan": plan,
+            "search_time_filter": time_filter,
             "websites_found": len(found_urls),
             "websites_crawled": len(collected),
             "timings": dict(timings)
@@ -135,7 +139,8 @@ async def run_agent(query, max_rounds=3):
         before = len(collected)
 
         results = await timed(
-            "DDGS search", multi_query_search, queries=queries, max_results=5
+            "DDGS search", multi_query_search, queries=queries, max_results=5,
+            **({"timelimit":time_filter} if time_filter else {})
         )
         found_urls.update(url_key(item["url"]) for item in results)
         candidates = [item for item in results if url_key(item["url"]) not in attempted_urls]
@@ -152,7 +157,17 @@ async def run_agent(query, max_rounds=3):
                 "Website ranking", rank_websites,
                 query=ranking_question, results=candidates, top_k=len(candidates)
             )
+            # Preserve the top candidate and coverage reservations; then prefer
+            # comparable sources from distinct hosts for unreserved slots.
             selected = select_with_coverage(eligible, active_focus, top_k=5)
+            reserved = []
+            covered = set()
+            focus_keys = {query_key(q) for q in active_focus}
+            for row in selected:
+                hits = {query_key(q) for q in row.get('query_ranks', {})} & focus_keys
+                if not reserved or hits - covered:
+                    reserved.append(row); covered |= hits
+            selected = choose_diverse(eligible, reserved, top_k=5)
             print("Selected for crawling:", len(selected))
             attempted_urls.update(url_key(item["url"]) for item in selected)
 

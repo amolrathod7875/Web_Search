@@ -1,3 +1,18 @@
+test_context_includes_metadata_and_all_sources (test_v11.ContextTests.test_context_includes_metadata_and_all_sources) ... ok
+test_conflicting_dates (test_v11.Dates.test_conflicting_dates) ... ok
+test_diversity_soft_and_reserved (test_v11.Dates.test_diversity_soft_and_reserved) ... ok
+test_explicit_metadata (test_v11.Dates.test_explicit_metadata) ... ok
+test_future_and_order (test_v11.Dates.test_future_and_order) ... ok
+test_generic_dates_not_publication (test_v11.Dates.test_generic_dates_not_publication) ... ok
+test_iso_only (test_v11.Dates.test_iso_only) ... ok
+test_jsonld_article (test_v11.Dates.test_jsonld_article) ... ok
+test_multiple_articles_ambiguous (test_v11.Dates.test_multiple_articles_ambiguous) ... ok
+test_retrieval_not_publication (test_v11.Dates.test_retrieval_not_publication) ... ok
+test_source_hint_not_suffix_spoof (test_v11.Dates.test_source_hint_not_suffix_spoof) ... ok
+test_windows (test_v11.Dates.test_windows) ... ok
+test_recent_failure_retains_unfiltered (test_v11.SearchTests.test_recent_failure_retains_unfiltered) ... ok
+test_static_no_supplemental (test_v11.SearchTests.test_static_no_supplemental) ... ok
+test_supplemental_not_double_counted (test_v11.SearchTests.test_supplemental_not_double_counted) ... ok
 test_budget_and_query_dedup (test_v10.EvidenceTests.test_budget_and_query_dedup) ... ok
 test_dedup_and_conflicting_numbers (test_v10.EvidenceTests.test_dedup_and_conflicting_numbers) ... ok
 test_empty_and_no_relevance (test_v10.EvidenceTests.test_empty_and_no_relevance) ... ok
@@ -25,6 +40,15 @@ test_quick_no_extra_llm (test_v9.PlannerTests.test_quick_no_extra_llm) ... ok
 test_ranker_preserves_provenance_and_rejects_invalid_ids (test_v9.PlannerTests.test_ranker_preserves_provenance_and_rejects_invalid_ids) ... ok
 test_search_fuses_actual_rank_lists (test_v9.PlannerTests.test_search_fuses_actual_rank_lists) ... ok
 test_simple_question_avoids_validator (test_v9.PlannerTests.test_simple_question_avoids_validator) ... ok
+test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
+test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
+test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
+test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
+test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
+test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
+test_research (test_evaluation.EvaluationTests.test_research) ... ok
+test_review (test_evaluation.EvaluationTests.test_review) ... ok
+test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
 test_agent_no_partial_on_verifier_error (test_accuracy.AccuracyTests.test_agent_no_partial_on_verifier_error) ... ok
 test_agent_partial_only_after_last_round (test_accuracy.AccuracyTests.test_agent_partial_only_after_last_round) ... ok
 test_agent_researches_before_partial (test_accuracy.AccuracyTests.test_agent_researches_before_partial) ... ok
@@ -41,7 +65,14 @@ test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
 test_memory (test_v7.V7Tests.test_memory) ... ok
 test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
 test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
-test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Evidence: 75 passages | shortlist 48 | selected 15 | custom
+test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Searching: latest release
+Unique websites after RRF: 1
+Searching: binary trees
+Unique websites after RRF: 1
+Searching: latest release
+Searching: official docs
+Unique websites after RRF: 3
+Evidence: 75 passages | shortlist 48 | selected 15 | custom
 Evidence: 3 passages | shortlist 3 | selected 2 | bm25
 Evidence: 1 passages | shortlist 1 | selected 0 | bm25
 Evidence: 3 passages | shortlist 3 | selected 3 | bm25
@@ -94,18 +125,9 @@ Route: direct
 AI:
 Hello worldok
 test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
-test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
-test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
-test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
-test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
-test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
-test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
-test_research (test_evaluation.EvaluationTests.test_research) ... ok
-test_review (test_evaluation.EvaluationTests.test_review) ... ok
-test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 0.277s
+Ran 69 tests in 0.188s
 
 OK
 
