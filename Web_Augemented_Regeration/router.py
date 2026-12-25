@@ -4,6 +4,7 @@ import json
 from datetime import date
 
 from llm import client, MODEL
+from token_budget import daily_quota_message
 
 BUDGETS = {'quick': 1, 'smart': 2, 'deep': 3}
 
@@ -59,12 +60,8 @@ async def route_message(question, history, forced_route=None):
         data = json.loads(response.choices[0].message.content)
         route = data['route']
         mode = data['mode']
-        if route not in ('direct', 'web', 'clarify'):
-            raise ValueError('Invalid route')
-        if route == 'direct':
-            mode = mode if mode in BUDGETS else 'quick'
-        elif mode not in BUDGETS:
-            raise ValueError('Invalid mode')
+        if route not in ('direct', 'web', 'clarify') or mode not in BUDGETS:
+            raise ValueError('Invalid route or mode')
         if forced_route and route not in (forced_route, 'clarify'):
             raise ValueError('Router did not respect the requested route')
         resolved = data['query']
@@ -81,4 +78,4 @@ async def route_message(question, history, forced_route=None):
         # Fail closed: don't send uncertain conversation context to search.
         print(f'Routing failed: {type(exc).__name__}')
         return {'route': 'error', 'query': question, 'mode': 'quick',
-                'clarification': 'Routing failed. Retry, or use /chat for a non-web answer.'}
+                'clarification': daily_quota_message(MODEL) or 'Routing failed. Retry, or use /chat for a non-web answer.'}

@@ -2,6 +2,7 @@
 from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
 from freshness import source_metadata, temporal_window
 from source_quality import source_hint
+from web_urls import is_search_wrapper, usable_page
 from crawl4ai.async_dispatcher import MemoryAdaptiveDispatcher, RateLimiter
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
@@ -19,7 +20,7 @@ def extract_content(markdown):
 
 
 async def crawl_web(query, search_results):
-    urls = list(dict.fromkeys(item['url'] for item in search_results))
+    urls = list(dict.fromkeys(item['url'] for item in search_results if not is_search_wrapper(item['url'])))
     if not urls:
         return []
     url_map = {item['url']:item for item in search_results}
@@ -44,6 +45,9 @@ async def crawl_web(query, search_results):
             continue
         original = url_map.get(result.url, {})
         url = getattr(result,'redirected_url',None) or result.url
+        if not usable_page(url, content):
+            print('Skipped unusable page (redirect, challenge or very short content):', len(content), 'characters')
+            continue
         metadata = source_metadata(result,url)
         page_meta = getattr(result,'metadata',None)
         title = page_meta.get('title') if isinstance(page_meta,dict) else None

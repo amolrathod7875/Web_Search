@@ -1,50 +1,46 @@
 """DDGS search with ranked-list provenance and reciprocal rank fusion."""
 import asyncio
 import os
-from urllib.parse import urljoin, urlsplit, parse_qs
 from ddgs import DDGS
 from fusion import fuse_results, url_key, query_key
-
-
-def clean_url(url):
-    url = urljoin('https://duckduckgo.com/', url)
-    p = urlsplit(url)
-    if p.hostname in ('duckduckgo.com', 'www.duckduckgo.com', 'html.duckduckgo.com'):
-        target = parse_qs(p.query).get('uddg')
-        if target:
-            url = target[0]
-    return url
+from web_urls import clean_url, is_search_wrapper
 
 
 async def search_web(query, max_results=5, timelimit=None):
-    if timelimit not in (None, "d", "w", "m", "y"):
-        raise ValueError("Unsupported time filter")
-    # Keep the previously working auto backend by default; override in shell if needed.
-    backend = os.getenv('DDGS_BACKEND', 'auto')
-    for attempt in range(3):
+    if timelimit not in (None, 'd', 'w', 'm', 'y'):
+        raise ValueError('Unsupported time filter')
+    if max_results <= 0:
+        return []
+    primary = os.getenv('DDGS_BACKEND', 'auto').strip() or 'auto'
+    fallback = os.getenv('DDGS_FALLBACK_BACKENDS', 'google,bing,brave')
+    backends = list(dict.fromkeys([primary, *(x.strip() for x in fallback.split(',') if x.strip())]))[:4]
+    sources, seen = [], set()
+    for backend in backends:
+        rejected = 0
         try:
             rows = await asyncio.to_thread(lambda: DDGS(timeout=20).text(
                 query, max_results=max_results, backend=backend,
-                **({"timelimit": timelimit} if timelimit else {})))
-            sources, seen = [], set()
+                **({'timelimit':timelimit} if timelimit else {})))
             for row in rows:
                 try:
                     url = clean_url(row['href'])
                     key = url_key(url)
                 except (KeyError, TypeError, ValueError):
+                    rejected += 1
                     continue
                 if key in seen:
                     continue
                 seen.add(key)
                 sources.append({'title':row.get('title') or url, 'url':url,
-                                'snippet':row.get('body') or ''})
-            if sources:
+                                'snippet':row.get('body') or '', 'search_backend':backend})
+                if len(sources) >= max_results:
+                    break
+            print(f'DDGS backend {backend}: {len(sources)} usable unique URLs accumulated; {rejected} invalid/redirect results skipped')
+            if len(sources) >= max_results or (sources and not rejected):
                 return sources
         except Exception as exc:
-            print(f'Search attempt {attempt+1} failed: {type(exc).__name__}')
-        if attempt<2:
-            await asyncio.sleep(2**attempt)
-    return []
+            print(f'DDGS backend {backend} failed: {type(exc).__name__}')
+    return sources
 
 
 def merge_recent(unfiltered, recent, limit):

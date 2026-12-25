@@ -8,7 +8,7 @@ def error_label(exc):
     status = getattr(exc, 'status_code', None)
     if isinstance(status, int):
         label += f' (HTTP {status})'
-    if type(exc).__name__ == 'TokenBudgetError':
+    if type(exc).__name__ in ('TokenBudgetError', 'DailyQuotaError'):
         label += ': ' + str(exc)
     if isinstance(exc, json.JSONDecodeError):
         label += f' (invalid JSON at line {exc.lineno}, column {exc.colno})'

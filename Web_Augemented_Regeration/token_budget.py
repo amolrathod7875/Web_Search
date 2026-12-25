@@ -2,12 +2,58 @@
 import asyncio
 import json
 import os
+import re
+import time
 from functools import lru_cache
 from types import SimpleNamespace
 
 
 class TokenBudgetError(RuntimeError):
     pass
+
+
+class DailyQuotaError(RuntimeError):
+    """Provider reported a daily quota exhaustion, not a transient TPM error."""
+    status_code = 429
+
+
+# Per-model process-local cooldown. No credentials or provider bodies are stored.
+_daily_cooldowns = {}
+
+
+def daily_quota_message(model):
+    remaining = _daily_cooldowns.get(model, 0) - time.monotonic()
+    if remaining <= 0:
+        _daily_cooldowns.pop(model, None)
+        return None
+    return (f'Groq daily quota exhausted for {model}. '
+            f'Provider cooldown: approximately {int(remaining)+1}s remaining. '
+            'Check your API limits; no verified answer can be generated.')
+
+
+def daily_limit_delay(exc):
+    if getattr(exc, 'status_code', None) != 429:
+        return None
+    body = getattr(exc, 'body', None)
+    # Inspect locally only, never log the raw provider response.
+    text = (str(body or '') + ' ' + str(exc)).lower()
+    if not re.search(r'requests? per day|tokens? per day|\b(?:rpd|tpd)\b', text):
+        return None
+    headers = getattr(getattr(exc, 'response', None), 'headers', {}) or {}
+    try:
+        delay = float(headers.get('retry-after', ''))
+        if 0 < delay < float('inf'):
+            return delay
+    except (TypeError, ValueError):
+        pass
+    match = re.search(r'try again in\s+((?:\d+(?:\.\d+)?\s*[dhms]\s*)+)', text)
+    if match:
+        units = {'d':86400, 'h':3600, 'm':60, 's':1}
+        delay = sum(float(n)*units[u] for n,u in re.findall(r'(\d+(?:\.\d+)?)\s*([dhms])', match[1]))
+        if delay > 0:
+            return delay
+    # No reset information: temporary cooldown, then allow a fresh probe.
+    return 60.0
 
 
 def setting(name, default, minimum):
@@ -46,6 +92,10 @@ def input_estimate(messages, model):
 
 
 async def budgeted_create(create, **kwargs):
+    model = kwargs.get('model', '')
+    blocked = daily_quota_message(model)
+    if blocked:
+        raise DailyQuotaError(blocked)
     limit = setting('WEB_REQUEST_TOKEN_BUDGET', 7000, 1000)
     max_output = setting('WEB_MAX_COMPLETION_TOKENS', 2400, 256)
     prompt = input_estimate(kwargs['messages'], kwargs.get('model',''))
@@ -61,6 +111,10 @@ async def budgeted_create(create, **kwargs):
         try:
             return await create(**kwargs)
         except Exception as exc:
+            delay = daily_limit_delay(exc)
+            if delay is not None:
+                _daily_cooldowns[model] = time.monotonic() + delay
+                raise DailyQuotaError(daily_quota_message(model) or 'Groq daily quota exhausted.') from None
             # A 413 is not fixed by waiting. Never resend the same oversized input.
             if getattr(exc,'status_code',None) != 429 or attempt >= retries:
                 raise

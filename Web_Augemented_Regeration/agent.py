@@ -1,5 +1,5 @@
 import asyncio
-from token_budget import budget_evidence, TokenBudgetError
+from token_budget import budget_evidence, TokenBudgetError, daily_quota_message
 import json
 import time
 from datetime import date
@@ -118,6 +118,8 @@ async def run_agent(query, max_rounds=3):
     coverage = None
     coverage_history = []
     pinned = []
+    plan = []
+    objectives = []
 
     async def timed(stage, function, *args, **kwargs):
         start = time.perf_counter()
@@ -149,10 +151,27 @@ async def run_agent(query, max_rounds=3):
             "coverage_history": coverage_history
         }
 
+    def quota_failure():
+        nonlocal verdict, issues
+        message = daily_quota_message(MODEL)
+        if message:
+            verdict = 'ERROR'
+            issues = [message]
+            return finish(message, False)
+        return None
+
+    if failure := quota_failure():
+        return failure
     optimized = await timed("Query rewriting", rewrite_query, query)
+    if failure := quota_failure():
+        return failure
     plan = await timed("Query decomposition", plan_initial_queries,
                        query, optimized, max_queries={1:2, 2:4, 3:5}[max_rounds])
+    if failure := quota_failure():
+        return failure
     objectives = await timed("Objective planning", plan_objectives, query, plan)
+    if failure := quota_failure():
+        return failure
     queries = [item["query"] for item in plan]
     focused = [item["query"] for item in plan if item["objective"] not in
                ("Original user request", "Validated query rewrite")]
@@ -185,6 +204,8 @@ async def run_agent(query, max_rounds=3):
                 "Website ranking", rank_websites,
                 query=ranking_question, results=candidates, top_k=len(candidates)
             )
+            if failure := quota_failure():
+                return failure
             # Preserve the top candidate and coverage reservations; then prefer
             # comparable sources from distinct hosts for unreserved slots.
             selected = select_with_coverage(eligible, active_focus, top_k=5)
@@ -250,6 +271,8 @@ async def run_agent(query, max_rounds=3):
                     issues = ["Verification or correction failed: " + detail]
                     break
 
+                if failure := quota_failure():
+                    return failure
                 claim_audit = checked.get("claim_audit")
                 verdict = checked["verdict"]
                 issues = checked["issues"]
@@ -260,6 +283,8 @@ async def run_agent(query, max_rounds=3):
                 assessed = checked["answer"] if checked["verified"] else draft
                 coverage = await timed("Coverage audit", audit_coverage,
                                        query, objectives, assessed, evidence)
+                if failure := quota_failure():
+                    return failure
                 coverage_history.append({"round": round_no, "stage": "research",
                                          "report": coverage})
                 if not coverage["valid"]:
@@ -290,6 +315,8 @@ async def run_agent(query, max_rounds=3):
             "Follow-up planning", plan_followup,
             query, issues, evidence, searched_queries
         )
+        if failure := quota_failure():
+            return failure
         if not queries:
             issues = issues + ["No new search queries could be planned."]
             break
@@ -332,6 +359,8 @@ async def run_agent(query, max_rounds=3):
             verdict = "ERROR"
             issues = issues + ["Final partial-answer verification failed: " + detail]
 
+    if failure := quota_failure():
+        return failure
     return finish(
         "I could not reliably verify an answer within the available research budget.",
         False
