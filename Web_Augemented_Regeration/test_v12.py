@@ -119,10 +119,11 @@ class ClaimTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_batch_coverage(self):
         lines=['Heading']*8+[self.answer]
-        self.create.side_effect=[reply({'units':[{'id':i,'kind':'nonfactual','claims':[]} for i in range(1,9)]}),
-                                 reply(data(claim(),uid=9))]
+        records=[{'id':i,'kind':'nonfactual','claims':[]} for i in range(1,9)] + data(claim(),uid=9)['units']
+        batch=self.c.BATCH_SIZE
+        self.create.side_effect=[reply({'units':records[i:i+batch]}) for i in range(0,len(records),batch)]
         out=await self.c.audit_claims('Price?','\n'.join(lines),self.sources)
-        self.assertTrue(out['valid']);self.assertEqual(self.create.await_count,2)
+        self.assertTrue(out['valid']);self.assertEqual(self.create.await_count,(len(records)+batch-1)//batch)
 
     async def test_budget_no_silent_truncation(self):
         out=await self.c.audit_claims('Price?','\n'.join([self.answer]*81),self.sources)

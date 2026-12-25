@@ -4,9 +4,10 @@ import json
 from datetime import date
 from groq import AsyncGroq
 from dotenv import load_dotenv
+from token_budget import budget_client
 
 load_dotenv()
-client = AsyncGroq(api_key=os.getenv('GROQ_API_KEY'))
+client = budget_client(AsyncGroq(api_key=os.getenv('GROQ_API_KEY'), max_retries=0))
 MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b')
 
 SYSTEM_PROMPT = """
@@ -25,6 +26,7 @@ Cite important factual claims using existing source IDs, e.g. [1][3]. Never
 invent IDs or line numbers. Cite multiple sources only when they support the
 claim. If evidence is missing, explicitly identify what cannot be verified.
 Put citations on the same line as the claims they support, or on a standalone citation line immediately after it. Cite factual table rows individually. Use numeric notation directly supported by the evidence. Write naturally, clearly and without unnecessary repetition.
+For a simple conceptual question, prefer a concise explanation in 3–5 short paragraphs or bullets. Keep each factual paragraph or bullet on one line, with its own supporting citations. Include important limitations, not unnecessary statistics, dates or examples that the evidence cannot support. For complex questions, preserve all requested requirements; do not impose an arbitrary length limit.
 """
 
 
@@ -61,6 +63,7 @@ async def generate_answer(query, sources):
         messages=[{'role': 'system', 'content': SYSTEM_PROMPT},
                   {'role': 'user', 'content': f'Current date: {date.today().isoformat()}\n'
                    f'Original question: {query}\n\nRetrieved evidence:\n{build_context(sources)}'}],
-        temperature=0.3, max_completion_tokens=4096,
+        temperature=0.3, max_completion_tokens=int(os.getenv('WEB_GENERATION_TOKENS','1400')),
+        **({'reasoning_effort':'low'} if 'gpt-oss' in MODEL else {}),
     )
     return completed_text(response)

@@ -1,8 +1,10 @@
 import asyncio
+from token_budget import budget_evidence, TokenBudgetError
 import json
 import time
 from datetime import date
 from collections import defaultdict
+from diagnostics import error_label
 
 from query import rewrite_query
 from planner import plan_initial_queries, _json_request, VALIDATE
@@ -121,6 +123,9 @@ async def run_agent(query, max_rounds=3):
         start = time.perf_counter()
         try:
             return await function(*args, **kwargs)
+        except Exception as exc:
+            print(f'{stage} failed: {error_label(exc)}')
+            raise
         finally:
             timings[stage] += time.perf_counter() - start
 
@@ -216,10 +221,22 @@ async def run_agent(query, max_rounds=3):
                 research_queries=searched_queries,
             )
             evidence = retain_conflicts(evidence, previous_evidence, pinned)
+            try:
+                evidence = budget_evidence(evidence, pinned)
+            except TokenBudgetError as exc:
+                verdict = "ERROR"
+                issues = [str(exc)]
+                break
             timings["Evidence ranking"] += time.perf_counter() - start
 
             if evidence:
-                draft = await timed("LLM generation", generate_answer, query, evidence)
+                try:
+                    draft = await timed("LLM generation", generate_answer, query, evidence)
+                except Exception as exc:
+                    verdict = "ERROR"
+                    issues = ["Generation failed: " + error_label(exc)]
+                    print(issues[0])
+                    break
                 last_draft, last_evidence = draft, evidence
                 try:
                     checked = await timed(
@@ -227,9 +244,10 @@ async def run_agent(query, max_rounds=3):
                         query=query, answer=draft, sources=evidence, max_revisions=1
                     )
                 except Exception as e:
-                    print("Verification failed:", e)
+                    detail = error_label(e)
+                    print("Verification failed:", detail)
                     verdict = "ERROR"
-                    issues = ["Verification or correction failed."]
+                    issues = ["Verification or correction failed: " + detail]
                     break
 
                 claim_audit = checked.get("claim_audit")
@@ -304,10 +322,15 @@ async def run_agent(query, max_rounds=3):
                         answer += "\n\nUnresolved requirements:\n" + "\n".join("- " + g for g in gaps)
                     return finish(answer, True)
                 issues = issues + gap_issues(coverage)
-                if not coverage["valid"]:
-                    verdict = "ERROR"
+                verdict = "ERROR" if not coverage["valid"] else "INSUFFICIENT"
+            else:
+                verdict = partial["verdict"]
+                issues = issues + ["Final partial-answer verification: " + verdict] + partial["issues"]
         except Exception as exc:
-            print("Partial verification failed:", type(exc).__name__)
+            detail = error_label(exc)
+            print("Partial verification failed:", detail)
+            verdict = "ERROR"
+            issues = issues + ["Final partial-answer verification failed: " + detail]
 
     return finish(
         "I could not reliably verify an answer within the available research budget.",

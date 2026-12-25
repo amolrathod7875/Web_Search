@@ -11,8 +11,9 @@ from decimal import Decimal, InvalidOperation
 
 from citations import extract_citations
 from llm import client, MODEL, completed_text
+from diagnostics import error_label, validation_label
 
-BATCH_SIZE = 8
+BATCH_SIZE = 2
 MAX_UNITS = 80
 MAX_CLAIMS_PER_UNIT = 16
 
@@ -216,17 +217,30 @@ async def audit_claims(query, answer, sources):
             payload = {'question': query, 'current_date': date.today().isoformat(),
                        'full_draft': answer, 'target_units': batch, 'passages': list(index.values())}
             kwargs = {'reasoning_effort': 'medium'} if 'gpt-oss' in model else {}
-            response = await client.chat.completions.create(
-                model=model, messages=[{'role':'system','content':AUDIT_PROMPT},
-                {'role':'user','content':json.dumps(payload, ensure_ascii=False)}],
-                temperature=0, max_completion_tokens=8192,
-                response_format={'type':'json_object'}, **kwargs)
-            result = validate_audit(batch, json.loads(completed_text(response)), index)
+            for attempt in range(2):
+                # Retry malformed model output once, not unsupported claims or provider failures.
+                response = await client.chat.completions.create(
+                    model=model, messages=[{'role':'system','content':AUDIT_PROMPT},
+                    {'role':'user','content':json.dumps(payload, ensure_ascii=False)}],
+                    temperature=0, max_completion_tokens=2200,
+                    response_format={'type':'json_object'}, **kwargs)
+                try:
+                    result = validate_audit(batch, json.loads(completed_text(response)), index)
+                    break
+                except (ValueError, KeyError, TypeError, RuntimeError, AttributeError, IndexError) as exc:
+                    detail = validation_label(exc)
+                    print(f'Claim audit batch {start // BATCH_SIZE + 1}: invalid output: {detail}')
+                    if attempt:
+                        return {'valid': False, 'error': True,
+                                'issues': issues + [f'Claim audit invalid after retry: {detail}'],
+                                'claims': all_claims, 'model': model}
+                    payload['format_retry'] = 'Previous output was invalid: ' + detail + '. Return every requested unit ID exactly once and follow the schema.' 
             all_claims.extend(result['claims']); issues.extend(result['issues'])
         if not all_claims:
             issues.append('No material factual claims were audited.')
         return {'valid': not issues, 'error': False, 'issues': issues, 'claims': all_claims, 'model': model}
     except Exception as exc:
-        print('Claim audit error:', type(exc).__name__)
-        return {'valid': False, 'error': True, 'issues': ['Claim audit could not complete.'],
+        detail = error_label(exc)
+        print('Claim audit error:', detail)
+        return {'valid': False, 'error': True, 'issues': issues + ['Claim audit could not complete: ' + detail],
                 'claims': all_claims, 'model': model}

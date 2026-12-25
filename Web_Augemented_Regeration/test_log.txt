@@ -1,191 +1,43 @@
-test_actual_selector_mocked_bge (test_v15.ReplayTests.test_actual_selector_mocked_bge) ... ok
-test_altered_passage_rejected (test_v15.ReplayTests.test_altered_passage_rejected) ... ok
-test_duplicate_source (test_v15.ReplayTests.test_duplicate_source) ... ok
-test_empty_snapshot (test_v15.ReplayTests.test_empty_snapshot) ... ok
-test_fallback_rejected (test_v15.ReplayTests.test_fallback_rejected) ... ok
-test_formula_cells (test_v15.ReplayTests.test_formula_cells) ... ok
-test_incomplete_review_rejected (test_v15.ReplayTests.test_incomplete_review_rejected) ... ok
-test_no_relevant_pool (test_v15.ReplayTests.test_no_relevant_pool) ... ok
-test_query_dedup (test_v15.ReplayTests.test_query_dedup) ... ok
-test_review_and_metrics (test_v15.ReplayTests.test_review_and_metrics) ... ok
-test_same_inputs_and_restore_env (test_v15.ReplayTests.test_same_inputs_and_restore_env) ... ok
-test_tamper (test_v15.ReplayTests.test_tamper) ... ok
-test_bootstrap (test_v14.V14Tests.test_bootstrap) ... ok
-test_changed_question (test_v14.V14Tests.test_changed_question) ... ok
-test_count_pair_denominators (test_v14.V14Tests.test_count_pair_denominators) ... ok
-test_external_blank_rejected (test_v14.V14Tests.test_external_blank_rejected) ... ok
-test_external_not_verified (test_v14.V14Tests.test_external_not_verified) ... ok
-test_fingerprint_excludes_secret (test_v14.V14Tests.test_fingerprint_excludes_secret) ... ok
-test_holdout (test_v14.V14Tests.test_holdout) ... ok
-test_incomplete (test_v14.V14Tests.test_incomplete) ... ok
-test_mismatch (test_v14.V14Tests.test_mismatch) ... ok
-test_paired_scores (test_v14.V14Tests.test_paired_scores) ... ok
-test_review_binding (test_v14.V14Tests.test_review_binding) ... ok
-test_unreviewed_not_accuracy (test_v14.V14Tests.test_unreviewed_not_accuracy) ... ok
-test_audit_error_not_published (test_v13.AgentCoverageTests.test_audit_error_not_published) ... ok
-test_no_supported_subset_not_published (test_v13.AgentCoverageTests.test_no_supported_subset_not_published) ... ok
-test_partial_after_budget_and_disclosure (test_v13.AgentCoverageTests.test_partial_after_budget_and_disclosure) ... ok
-test_pass_blocked_until_coverage_complete (test_v13.AgentCoverageTests.test_pass_blocked_until_coverage_complete) ... ok
-test_complete (test_v13.CoverageTests.test_complete) ... ok
-test_conflict_priority_and_pin (test_v13.CoverageTests.test_conflict_priority_and_pin) ... ok
-test_conflicting_requires_distinct_passages (test_v13.CoverageTests.test_conflicting_requires_distinct_passages) ... ok
-test_fabricated_quote (test_v13.CoverageTests.test_fabricated_quote) ... ok
-test_identical_quotes_not_conflict (test_v13.CoverageTests.test_identical_quotes_not_conflict) ... ok
-test_invalid_model_output_fails_closed (test_v13.CoverageTests.test_invalid_model_output_fails_closed) ... ok
-test_missing_and_duplicate_ids (test_v13.CoverageTests.test_missing_and_duplicate_ids) ... ok
-test_missing_objective_not_complete (test_v13.CoverageTests.test_missing_objective_not_complete) ... ok
-test_no_evidence_no_model_call (test_v13.CoverageTests.test_no_evidence_no_model_call) ... ok
-test_original_always_retained_and_dedup (test_v13.CoverageTests.test_original_always_retained_and_dedup) ... ok
-test_pin_into_same_source (test_v13.CoverageTests.test_pin_into_same_source) ... ok
-test_plan_fallback (test_v13.CoverageTests.test_plan_fallback) ... ok
-test_uncited_reference (test_v13.CoverageTests.test_uncited_reference) ... ok
-test_whole_question_blocks_omitted_requirement (test_v13.CoverageTests.test_whole_question_blocks_omitted_requirement) ... ok
-test_batch_coverage (test_v12.ClaimTests.test_batch_coverage) ... ok
-test_budget_no_silent_truncation (test_v12.ClaimTests.test_budget_no_silent_truncation) ... ok
-test_citation_line (test_v12.ClaimTests.test_citation_line) ... ok
-test_contradiction (test_v12.ClaimTests.test_contradiction) ... ok
-test_exact_support (test_v12.ClaimTests.test_exact_support) ... ok
-test_fabricated_quote (test_v12.ClaimTests.test_fabricated_quote) ... ok
-test_failed_audit_triggers_revision (test_v12.ClaimTests.test_failed_audit_triggers_revision) ... ok
-test_gate_success_and_optional_model (test_v12.ClaimTests.test_gate_success_and_optional_model) ... ok
-test_malformed_audit_fails_closed (test_v12.ClaimTests.test_malformed_audit_fails_closed) ... ok
-test_mismatched_citation (test_v12.ClaimTests.test_mismatched_citation) ... ok
-test_missing_unit_and_duplicate (test_v12.ClaimTests.test_missing_unit_and_duplicate) ... ok
-test_numeric_mismatch_even_with_supported_label (test_v12.ClaimTests.test_numeric_mismatch_even_with_supported_label) ... ok
-test_numeric_normalization (test_v12.ClaimTests.test_numeric_normalization) ... ok
-test_partial_cannot_bypass_audit (test_v12.ClaimTests.test_partial_cannot_bypass_audit) ... ok
-test_passage_provenance (test_v12.ClaimTests.test_passage_provenance) ... ok
-test_uncited_factual_and_nonfactual_skip (test_v12.ClaimTests.test_uncited_factual_and_nonfactual_skip) ... ok
-test_uncovered_numeric_claim (test_v12.ClaimTests.test_uncovered_numeric_claim) ... ok
-test_unused_citation (test_v12.ClaimTests.test_unused_citation) ... ok
-test_context_includes_metadata_and_all_sources (test_v11.ContextTests.test_context_includes_metadata_and_all_sources) ... ok
-test_conflicting_dates (test_v11.Dates.test_conflicting_dates) ... ok
-test_diversity_soft_and_reserved (test_v11.Dates.test_diversity_soft_and_reserved) ... ok
-test_explicit_metadata (test_v11.Dates.test_explicit_metadata) ... ok
-test_future_and_order (test_v11.Dates.test_future_and_order) ... ok
-test_generic_dates_not_publication (test_v11.Dates.test_generic_dates_not_publication) ... ok
-test_iso_only (test_v11.Dates.test_iso_only) ... ok
-test_jsonld_article (test_v11.Dates.test_jsonld_article) ... ok
-test_multiple_articles_ambiguous (test_v11.Dates.test_multiple_articles_ambiguous) ... ok
-test_retrieval_not_publication (test_v11.Dates.test_retrieval_not_publication) ... ok
-test_source_hint_not_suffix_spoof (test_v11.Dates.test_source_hint_not_suffix_spoof) ... ok
-test_windows (test_v11.Dates.test_windows) ... ok
-test_recent_failure_retains_unfiltered (test_v11.SearchTests.test_recent_failure_retains_unfiltered) ... ok
-test_static_no_supplemental (test_v11.SearchTests.test_static_no_supplemental) ... ok
-test_supplemental_not_double_counted (test_v11.SearchTests.test_supplemental_not_double_counted) ... ok
-test_budget_and_query_dedup (test_v10.EvidenceTests.test_budget_and_query_dedup) ... ok
-test_dedup_and_conflicting_numbers (test_v10.EvidenceTests.test_dedup_and_conflicting_numbers) ... ok
-test_empty_and_no_relevance (test_v10.EvidenceTests.test_empty_and_no_relevance) ... ok
-test_facet_coverage (test_v10.EvidenceTests.test_facet_coverage) ... ok
-test_fallback_on_failure (test_v10.EvidenceTests.test_fallback_on_failure) ... ok
-test_fallback_on_invalid_scores (test_v10.EvidenceTests.test_fallback_on_invalid_scores) ... ok
-test_late_passage (test_v10.EvidenceTests.test_late_passage) ... ok
-test_model_adapter_mock (test_v10.EvidenceTests.test_model_adapter_mock) ... ok
-test_no_lexical_overlap_semantic_rescue (test_v10.EvidenceTests.test_no_lexical_overlap_semantic_rescue) ... ok
-test_passage_boundaries_and_invalid_config (test_v10.EvidenceTests.test_passage_boundaries_and_invalid_config) ... ok
-test_raw_markdown_preferred (test_v10.EvidenceTests.test_raw_markdown_preferred) ... ok
-test_score_validation (test_v10.EvidenceTests.test_score_validation) ... ok
-test_semantic_only_can_outrank_keyword_distractor (test_v10.EvidenceTests.test_semantic_only_can_outrank_keyword_distractor) ... ok
-test_semantic_ranking_disambiguates_keyword_matches (test_v10.EvidenceTests.test_semantic_ranking_disambiguates_keyword_matches) ... ok
-test_source_cap_and_passage_ids (test_v10.EvidenceTests.test_source_cap_and_passage_ids) ... ok
-test_duplicate_query_and_url_only_count_once (test_v9.FusionTests.test_duplicate_query_and_url_only_count_once) ... ok
-test_invalid_url_rejected (test_v9.FusionTests.test_invalid_url_rejected) ... ok
-test_no_invented_coverage_candidates (test_v9.FusionTests.test_no_invented_coverage_candidates) ... ok
-test_query_parameters_preserved (test_v9.FusionTests.test_query_parameters_preserved) ... ok
-test_rrf_formula (test_v9.FusionTests.test_rrf_formula) ... ok
-test_specialized_source_retained (test_v9.FusionTests.test_specialized_source_retained) ... ok
-test_decomposition_validates_and_deduplicates (test_v9.PlannerTests.test_decomposition_validates_and_deduplicates) ... ok
-test_fallback_on_invalid_json (test_v9.PlannerTests.test_fallback_on_invalid_json) ... ok
-test_quick_no_extra_llm (test_v9.PlannerTests.test_quick_no_extra_llm) ... ok
-test_ranker_preserves_provenance_and_rejects_invalid_ids (test_v9.PlannerTests.test_ranker_preserves_provenance_and_rejects_invalid_ids) ... ok
-test_search_fuses_actual_rank_lists (test_v9.PlannerTests.test_search_fuses_actual_rank_lists) ... ok
-test_simple_question_avoids_validator (test_v9.PlannerTests.test_simple_question_avoids_validator) ... ok
-test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
-test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
-test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
-test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
-test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
-test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
-test_research (test_evaluation.EvaluationTests.test_research) ... ok
-test_review (test_evaluation.EvaluationTests.test_review) ... ok
-test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
-test_agent_no_partial_on_verifier_error (test_accuracy.AccuracyTests.test_agent_no_partial_on_verifier_error) ... ok
-test_agent_partial_only_after_last_round (test_accuracy.AccuracyTests.test_agent_partial_only_after_last_round) ... ok
-test_agent_researches_before_partial (test_accuracy.AccuracyTests.test_agent_researches_before_partial) ... ok
-test_all_sources_and_empty (test_accuracy.AccuracyTests.test_all_sources_and_empty) ... ok
-test_failed_partial_not_published (test_accuracy.AccuracyTests.test_failed_partial_not_published) ... ok
-test_generation_has_all_evidence (test_accuracy.AccuracyTests.test_generation_has_all_evidence) ... ok
-test_invalid_citation_rejected_without_llm (test_accuracy.AccuracyTests.test_invalid_citation_rejected_without_llm) ... ok
-test_partial_cannot_pass_during_research (test_accuracy.AccuracyTests.test_partial_cannot_pass_during_research) ... ok
-test_verified_partial_after_budget (test_accuracy.AccuracyTests.test_verified_partial_after_budget) ... ok
-test_verifier_has_all_evidence (test_accuracy.AccuracyTests.test_verifier_has_all_evidence) ... ok
-test_clarify (test_v7.V7Tests.test_clarify) ... ok
-test_followup (test_v7.V7Tests.test_followup) ... ok
-test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
-test_memory (test_v7.V7Tests.test_memory) ... ok
-test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
-test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
-test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Evidence: 3 passages | shortlist 3 | selected 1 | bm25
-Evidence: 3 passages | shortlist 3 | selected 1 | bge
-Optimized query: Price and storage?
-Research objective: Original user request | Price and storage?
+Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
+Token budget: estimated input 1328 + completion cap 2048 = 3376/7000
+Query decomposition unavailable: ValueError
+Optimized query: Question
+Research objective: Original user request | Question
 
 --- RESEARCH ROUND 1/3 ---
 Selected for crawling: 1
 Accumulated websites: 1
-Optimized query: Price and storage?
-Research objective: Original user request | Price and storage?
+Budgeted evidence: 1/1 passages | estimated 232/2200 tokens
+Optimized query: Question
+Research objective: Original user request | Question
 
 --- RESEARCH ROUND 1/1 ---
 Selected for crawling: 1
 Accumulated websites: 1
-Objective 1: PARTIAL | Price and storage?
-Objective 2: COVERED | Price
-Objective 3: MISSING | Storage
-Optimized query: Price and storage?
-Research objective: Original user request | Price and storage?
-
---- RESEARCH ROUND 1/1 ---
-Selected for crawling: 1
-Accumulated websites: 1
-Objective 1: PARTIAL | Price and storage?
-Objective 2: COVERED | Price
-Objective 3: MISSING | Storage
-Optimized query: Price and storage?
-Research objective: Original user request | Price and storage?
+Budgeted evidence: 1/1 passages | estimated 232/2200 tokens
+Token budget: estimated input 1328 + completion cap 2048 = 3376/7000
+Query decomposition unavailable: ValueError
+Optimized query: Question
+Research objective: Original user request | Question
 
 --- RESEARCH ROUND 1/2 ---
 Selected for crawling: 1
 Accumulated websites: 1
-Objective 1: PARTIAL | Price and storage?
-Objective 2: COVERED | Price
-Objective 3: MISSING | Storage
+Budgeted evidence: 1/1 passages | estimated 232/2200 tokens
 Evidence not sufficient. Planning another search...
 
 --- RESEARCH ROUND 2/2 ---
 Selected for crawling: 1
 Accumulated websites: 2
-Objective 1: COVERED | Price and storage?
-Objective 2: COVERED | Price
-Objective 3: COVERED | Storage
-Coverage audit failed: ValueError
-Objective planning fallback: RuntimeError
-Verification round 1: REVISE
-Issue: Unit 1: invented or unmatched evidence quote for 'The plan costs $20.' (1:4).
-Issue: Unit 1: no exact cited evidence for 'The plan costs $20.'.
-Issue: Unit 1: unused or unsupported citations [1].
-Verification round 2: PASS
-Verification round 1: PASS
-Claim audit error: ValueError
-Verification round 1: ERROR
-Issue: Claim audit could not complete.
-Searching: latest release
-Unique websites after RRF: 1
-Searching: binary trees
-Unique websites after RRF: 1
-Searching: latest release
-Searching: official docs
-Unique websites after RRF: 3
+Budgeted evidence: 2/2 passages | estimated 463/2200 tokens
+Token budget: estimated input 3373 + completion cap 1800 = 5173/7000
+Token budget: estimated input 4083 + completion cap 1400 = 5483/7000
+Token budget: estimated input 4501 + completion cap 1800 = 6301/7000
+Token budget: estimated input 3373 + completion cap 1800 = 5173/7000
+Token budget: estimated input 4535 + completion cap 1800 = 6335/7000
+Token budget: estimated input 4498 + completion cap 2200 = 6698/7000
+Token budget: estimated input 4501 + completion cap 1800 = 6301/7000
+Token budget: estimated input 4428 + completion cap 2200 = 6628/7000
 Evidence: 75 passages | shortlist 48 | selected 15 | custom
 Evidence: 3 passages | shortlist 3 | selected 2 | bm25
 Evidence: 1 passages | shortlist 1 | selected 0 | bm25
@@ -199,36 +51,130 @@ Evidence: 1 passages | shortlist 1 | selected 1 | custom
 Evidence: 2 passages | shortlist 2 | selected 1 | custom
 Evidence: 2 passages | shortlist 2 | selected 1 | custom
 Evidence: 9 passages | shortlist 9 | selected 2 | bm25
-Query decomposition unavailable: JSONDecodeError
-Relevance-approved candidates: 1
-Searching: first
-Searching: second
-Unique websites after RRF: 2
-Query decomposition unavailable: ValueError
-Optimized query: Question
-Research objective: Original user request | Question
+Searching: latest release
+Unique websites after RRF: 1
+Searching: binary trees
+Unique websites after RRF: 1
+Searching: latest release
+Searching: official docs
+Unique websites after RRF: 3
+Token budget: estimated input 3955 + completion cap 2200 = 6155/7000
+Token budget: estimated input 3955 + completion cap 2200 = 6155/7000
+Token budget: estimated input 3955 + completion cap 2200 = 6155/7000
+Token budget: estimated input 3955 + completion cap 2200 = 6155/7000
+Token budget: estimated input 3935 + completion cap 2200 = 6135/7000
+Token budget: estimated input 3383 + completion cap 1800 = 5183/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Verification round 1: REVISE
+Issue: Unit 1: invented or unmatched evidence quote for 'The plan costs $20.' (1:4).
+Issue: Unit 1: no exact cited evidence for 'The plan costs $20.'.
+Issue: Unit 1: unused or unsupported citations [1].
+Token budget: estimated input 2434 + completion cap 1800 = 4234/7000
+Token budget: estimated input 3383 + completion cap 1800 = 5183/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Verification round 2: PASS
+Token budget: estimated input 3383 + completion cap 1800 = 5183/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Verification round 1: PASS
+Token budget: estimated input 3383 + completion cap 1800 = 5183/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Claim audit batch 1: invalid output: Audit omitted one or more answer units
+Token budget: estimated input 4014 + completion cap 2200 = 6214/7000
+Claim audit error: StopAsyncIteration
+Verification round 1: ERROR
+Issue: Claim audit could not complete: StopAsyncIteration
+Token budget: estimated input 2269 + completion cap 1800 = 4069/7000
+Token budget: estimated input 3394 + completion cap 1800 = 5194/7000
+Token budget: estimated input 3867 + completion cap 2200 = 6067/7000
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
 
 --- RESEARCH ROUND 1/3 ---
 Selected for crawling: 1
 Accumulated websites: 1
-Optimized query: Question
-Research objective: Original user request | Question
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
 
 --- RESEARCH ROUND 1/1 ---
 Selected for crawling: 1
 Accumulated websites: 1
-Query decomposition unavailable: ValueError
-Optimized query: Question
-Research objective: Original user request | Question
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
 
 --- RESEARCH ROUND 1/2 ---
 Selected for crawling: 1
 Accumulated websites: 1
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
 Evidence not sufficient. Planning another search...
 
 --- RESEARCH ROUND 2/2 ---
 Selected for crawling: 1
 Accumulated websites: 2
+Budgeted evidence: 2/2 passages | estimated 482/2200 tokens
+Objective 1: COVERED | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: COVERED | Storage
+Coverage audit invalid output: Not every objective audited
+Coverage audit invalid output: Not every objective audited
+Objective planning fallback: RuntimeError
+Evidence: 3 passages | shortlist 3 | selected 1 | bm25
+Evidence: 3 passages | shortlist 3 | selected 1 | bge
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Partial verification failed: RuntimeError: Incomplete LLM response: length
+Partial verification failed: RuntimeError: Incomplete LLM response: length
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Budgeted evidence: 1/1 passages | estimated 243/2200 tokens
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Claim audit batch 1: invalid output: Audit omitted one or more answer units
+Token budget: estimated input 4014 + completion cap 2200 = 6214/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Claim audit batch 1: invalid output: Audit omitted one or more answer units
+Token budget: estimated input 4014 + completion cap 2200 = 6214/7000
+Claim audit batch 1: invalid output: Audit omitted one or more answer units
+Token budget: estimated input 3855 + completion cap 2200 = 6055/7000
+Claim audit error: FakeRateLimit (HTTP 429)
+Coverage audit invalid output: Not every objective audited
+Coverage audit invalid output: Not every objective audited
+Coverage audit invalid output: Not every objective audited
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Groq HTTP 429: provider requested a 0.5s retry delay.
 Route: clarify
 
 AI: Which topic?
@@ -237,11 +183,8 @@ Routing failed: ValueError
 Route: direct
 
 AI:
-Hello worldok
-test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
-
-----------------------------------------------------------------------
-Ran 129 tests in 0.308s
+Hello world----------------------------------------------------------------------
+Ran 147 tests in 0.398s
 
 OK
 
@@ -263,3 +206,8 @@ Search queries: 1
 Verification: PASS
 
 Total time: 0.00s
+Query decomposition unavailable: JSONDecodeError
+Relevance-approved candidates: 1
+Searching: first
+Searching: second
+Unique websites after RRF: 2

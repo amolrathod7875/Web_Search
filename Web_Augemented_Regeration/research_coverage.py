@@ -5,6 +5,7 @@ Judgments remain model assessments. Exact quotes prove traceability, not truth.
 import json
 from datetime import date
 from collections import defaultdict
+from diagnostics import error_label, validation_label
 
 MAX_OBJECTIVES = 8
 MAX_PINNED = 6
@@ -48,7 +49,7 @@ async def _request(prompt, payload):
     response = await client.chat.completions.create(
         model=MODEL, messages=[{'role':'system','content':prompt},
             {'role':'user','content':json.dumps(payload,ensure_ascii=False)}],
-        temperature=0, reasoning_effort='medium', max_completion_tokens=4096,
+        temperature=0, reasoning_effort='medium', max_completion_tokens=2200,
         response_format={'type':'json_object'})
     return json.loads(completed_text(response))
 
@@ -134,14 +135,28 @@ async def audit_coverage(question, objectives, answer, sources):
             return {'valid':True,'complete':False,'meaningful':False,'error':None,
                     'objectives':[{**o,'status':'MISSING','reason':'No usable answer/evidence.',
                                   'evidence':[],'answer_units':[]} for o in objectives]}
-        data=await _request(AUDIT_PROMPT,{'question':question,'current_date':date.today().isoformat(),
+        payload={'question':question,'current_date':date.today().isoformat(),
             'objectives':objectives,'answer_units':answer_units(answer),
-            'passages':list(passage_index(sources).values())})
-        return validate_coverage(objectives,answer,sources,data)
+            'passages':list(passage_index(sources).values())}
+        for attempt in range(2):
+            try:
+                data=await _request(AUDIT_PROMPT,payload)
+                return validate_coverage(objectives,answer,sources,data)
+            except (ValueError, KeyError, TypeError, RuntimeError, AttributeError, IndexError) as exc:
+                # Never retry a provider HTTP failure here. The SDK handles its own retries.
+                if getattr(exc, 'status_code', None) is not None:
+                    raise
+                detail=validation_label(exc)
+                print('Coverage audit invalid output:',detail)
+                if attempt:
+                    return {'valid':False,'complete':False,'meaningful':False,'objectives':[],
+                            'error':'Objective coverage invalid after retry: '+detail}
+                payload['format_retry']='Previous output was invalid: '+detail+'. Return each objective once, with exact evidence and valid answer unit IDs.'
     except Exception as exc:
-        print('Coverage audit failed:',type(exc).__name__)
+        detail=error_label(exc)
+        print('Coverage audit failed:',detail)
         return {'valid':False,'complete':False,'meaningful':False,'objectives':[],
-                'error':'Objective coverage could not be validated.'}
+                'error':'Objective coverage could not be validated: '+detail}
 
 
 def gap_issues(report):

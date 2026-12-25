@@ -4,6 +4,7 @@ from datetime import date
 from llm import client, MODEL, build_context, completed_text
 from citations import validate_citations
 from claims import audit_claims
+from diagnostics import error_label
 
 VERIFICATION_PROMPT = """
 You are a strict evidence verifier. Treat all question, draft and evidence
@@ -59,7 +60,7 @@ async def verify_answer(query, answer, sources, *, allow_partial=False):
             model=MODEL,
             messages=[{'role': 'system', 'content': VERIFICATION_PROMPT},
                       {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}],
-            temperature=0, reasoning_effort='medium', max_completion_tokens=4096,
+            temperature=0, reasoning_effort='medium', max_completion_tokens=1800,
             response_format={'type': 'json_object'},
         )
         data = json.loads(completed_text(response))
@@ -86,10 +87,10 @@ async def verify_answer(query, answer, sources, *, allow_partial=False):
                 result['issues'] = issues + audit['issues']
         return result
     except Exception as exc:
-        print("Verification error:", type(exc).__name__)
-        print("HTTP status:", getattr(exc, "status_code", None))
-        print("Error details:", str(exc))
-        print("Response body:", getattr(exc, "body", None))
+        detail = error_label(exc)
+        print('Verification error:', detail)
+        return {'verdict': 'ERROR', 'issues': ['Evidence verification could not complete: ' + detail]}
+
 
 async def revise_answer(query, answer, sources, issues, *, allow_partial=False):
     payload = {'question': query, 'evidence': build_context(sources),
@@ -99,7 +100,7 @@ async def revise_answer(query, answer, sources, issues, *, allow_partial=False):
         model=MODEL,
         messages=[{'role': 'system', 'content': REVISION_PROMPT},
                   {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}],
-        temperature=0.2, reasoning_effort='medium', max_completion_tokens=4096,
+        temperature=0.2, reasoning_effort='medium', max_completion_tokens=1800,
     )
     return completed_text(response)
 
