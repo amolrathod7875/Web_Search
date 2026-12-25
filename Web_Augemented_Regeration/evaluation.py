@@ -90,6 +90,7 @@ async def evaluate_case(case, rounds, timeout, agent=None, router=None):
             if key in result:
                 row[key] = result[key]
         row['status'] = result['verdict']
+        row['claim_audit'] = result.get('claim_audit')
 
     try:
         await asyncio.wait_for(execute(), timeout=timeout)

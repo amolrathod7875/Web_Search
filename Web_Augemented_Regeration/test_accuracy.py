@@ -35,7 +35,7 @@ class AccuracyTests(unittest.IsolatedAsyncioTestCase):
         })
         self.modules.start()
         self.addCleanup(self.modules.stop)
-        for name in ('llm', 'verification', 'agent'):
+        for name in ('llm', 'claims', 'verification', 'agent'):
             sys.modules.pop(name, None)
         self.llm = importlib.import_module('llm')
         self.verify = importlib.import_module('verification')
@@ -56,10 +56,12 @@ class AccuracyTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('Unique evidence 5.', payload)
 
     async def test_verifier_has_all_evidence(self):
-        self.create.return_value = response(json.dumps({'verdict': 'PASS', 'issues': []}))
+        self.create.side_effect = [response(json.dumps({'verdict': 'PASS', 'issues': []})),
+            response(json.dumps({'units':[{'id':1,'kind':'factual','claims':[{'answer_excerpt':'Claim',
+                'status':'SUPPORTED','reason':'Mocked support','evidence':[{'passage_id':'5:1','quote':'Unique evidence 5.'}]}]}]}))]
         result = await self.verify.verify_answer('Question', 'Claim [5]', self.sources)
         self.assertEqual(result['verdict'], 'PASS')
-        payload = json.loads(self.create.call_args.kwargs['messages'][1]['content'])
+        payload = json.loads(self.create.call_args_list[0].kwargs['messages'][1]['content'])
         self.assertIn('Unique evidence 5.', payload['evidence'])
 
     async def test_invalid_citation_rejected_without_llm(self):
@@ -74,7 +76,9 @@ class AccuracyTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_verified_partial_after_budget(self):
         self.create.side_effect = [response('Known fact [1]. Price could not be verified.'),
-            response(json.dumps({'verdict': 'PARTIAL', 'issues': ['Missing price']}))]
+            response(json.dumps({'verdict': 'PARTIAL', 'issues': ['Missing price']})),
+            response(json.dumps({'units':[{'id':1,'kind':'factual','claims':[{'answer_excerpt':'Known fact',
+                'status':'SUPPORTED','reason':'Mocked support','evidence':[{'passage_id':'1:1','quote':'Unique evidence 1.'}]}]}]}))]
         result = await self.verify.verify_partial('Question', 'Draft [1]', self.sources, ['Missing price'])
         self.assertTrue(result['verified'])
         self.assertEqual(result['verdict'], 'PARTIAL')

@@ -188,6 +188,7 @@ def select_evidence(query, optimized_query, sources, top_k=15, max_per_source=3,
         evidence.append({**source, 'content':'\n\n---\n\n'.join(candidates[i]['text'] for i in indices),
                          'passage_count':len(indices), 'evidence_backend':backend,
                          'passages':[{'id':f"{source['id']}:{candidates[i]['index']+1}",
+                                      'text':candidates[i]['text'],
                                       'rank_score':global_scores[i],
                                       'semantic_score':max(r[i] for r in semantic) if semantic is not None else None}
                                      for i in indices]})

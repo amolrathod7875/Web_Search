@@ -98,6 +98,7 @@ async def run_agent(query, max_rounds=3):
     issues = ["No evidence retrieved yet."]
     verdict = "INSUFFICIENT"
     rounds = 0
+    claim_audit = None
 
     async def timed(stage, function, *args, **kwargs):
         start = time.perf_counter()
@@ -119,7 +120,8 @@ async def run_agent(query, max_rounds=3):
             "search_time_filter": time_filter,
             "websites_found": len(found_urls),
             "websites_crawled": len(collected),
-            "timings": dict(timings)
+            "timings": dict(timings),
+            "claim_audit": claim_audit
         }
 
     optimized = await timed("Query rewriting", rewrite_query, query)
@@ -207,6 +209,7 @@ async def run_agent(query, max_rounds=3):
                     issues = ["Verification or correction failed."]
                     break
 
+                claim_audit = checked.get("claim_audit")
                 verdict = checked["verdict"]
                 issues = checked["issues"]
                 if checked["verified"] and verdict == "PASS":
@@ -239,6 +242,7 @@ async def run_agent(query, max_rounds=3):
                 "Partial verification", verify_partial,
                 query, last_draft, last_evidence, issues
             )
+            claim_audit = partial.get("claim_audit")
             if partial["verified"]:
                 verdict = partial["verdict"]
                 issues = partial["issues"]

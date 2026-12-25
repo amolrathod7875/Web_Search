@@ -1,3 +1,21 @@
+test_batch_coverage (test_v12.ClaimTests.test_batch_coverage) ... ok
+test_budget_no_silent_truncation (test_v12.ClaimTests.test_budget_no_silent_truncation) ... ok
+test_citation_line (test_v12.ClaimTests.test_citation_line) ... ok
+test_contradiction (test_v12.ClaimTests.test_contradiction) ... ok
+test_exact_support (test_v12.ClaimTests.test_exact_support) ... ok
+test_fabricated_quote (test_v12.ClaimTests.test_fabricated_quote) ... ok
+test_failed_audit_triggers_revision (test_v12.ClaimTests.test_failed_audit_triggers_revision) ... ok
+test_gate_success_and_optional_model (test_v12.ClaimTests.test_gate_success_and_optional_model) ... ok
+test_malformed_audit_fails_closed (test_v12.ClaimTests.test_malformed_audit_fails_closed) ... ok
+test_mismatched_citation (test_v12.ClaimTests.test_mismatched_citation) ... ok
+test_missing_unit_and_duplicate (test_v12.ClaimTests.test_missing_unit_and_duplicate) ... ok
+test_numeric_mismatch_even_with_supported_label (test_v12.ClaimTests.test_numeric_mismatch_even_with_supported_label) ... ok
+test_numeric_normalization (test_v12.ClaimTests.test_numeric_normalization) ... ok
+test_partial_cannot_bypass_audit (test_v12.ClaimTests.test_partial_cannot_bypass_audit) ... ok
+test_passage_provenance (test_v12.ClaimTests.test_passage_provenance) ... ok
+test_uncited_factual_and_nonfactual_skip (test_v12.ClaimTests.test_uncited_factual_and_nonfactual_skip) ... ok
+test_uncovered_numeric_claim (test_v12.ClaimTests.test_uncovered_numeric_claim) ... ok
+test_unused_citation (test_v12.ClaimTests.test_unused_citation) ... ok
 test_context_includes_metadata_and_all_sources (test_v11.ContextTests.test_context_includes_metadata_and_all_sources) ... ok
 test_conflicting_dates (test_v11.Dates.test_conflicting_dates) ... ok
 test_diversity_soft_and_reserved (test_v11.Dates.test_diversity_soft_and_reserved) ... ok
@@ -65,7 +83,16 @@ test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
 test_memory (test_v7.V7Tests.test_memory) ... ok
 test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
 test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
-test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Searching: latest release
+test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Verification round 1: REVISE
+Issue: Unit 1: invented or unmatched evidence quote for 'The plan costs $20.' (1:4).
+Issue: Unit 1: no exact cited evidence for 'The plan costs $20.'.
+Issue: Unit 1: unused or unsupported citations [1].
+Verification round 2: PASS
+Verification round 1: PASS
+Claim audit error: ValueError
+Verification round 1: ERROR
+Issue: Claim audit could not complete.
+Searching: latest release
 Unique websites after RRF: 1
 Searching: binary trees
 Unique websites after RRF: 1
@@ -127,7 +154,7 @@ Hello worldok
 test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
 
 ----------------------------------------------------------------------
-Ran 69 tests in 0.188s
+Ran 87 tests in 0.266s
 
 OK
 
