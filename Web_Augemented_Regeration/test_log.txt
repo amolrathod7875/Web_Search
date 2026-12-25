@@ -1,3 +1,22 @@
+test_audit_error_not_published (test_v13.AgentCoverageTests.test_audit_error_not_published) ... ok
+test_no_supported_subset_not_published (test_v13.AgentCoverageTests.test_no_supported_subset_not_published) ... ok
+test_partial_after_budget_and_disclosure (test_v13.AgentCoverageTests.test_partial_after_budget_and_disclosure) ... ok
+test_pass_blocked_until_coverage_complete (test_v13.AgentCoverageTests.test_pass_blocked_until_coverage_complete) ... ok
+test_complete (test_v13.CoverageTests.test_complete) ... ok
+test_conflict_priority_and_pin (test_v13.CoverageTests.test_conflict_priority_and_pin) ... ok
+test_conflicting_requires_distinct_passages (test_v13.CoverageTests.test_conflicting_requires_distinct_passages) ... ok
+test_fabricated_quote (test_v13.CoverageTests.test_fabricated_quote) ... Executing <Task finished name='Task-34' coro=<IsolatedAsyncioTestCase.asyncTearDown() done, defined at /usr/lib/python3.13/unittest/async_case.py:47> result=None created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.101 seconds
+ok
+test_identical_quotes_not_conflict (test_v13.CoverageTests.test_identical_quotes_not_conflict) ... ok
+test_invalid_model_output_fails_closed (test_v13.CoverageTests.test_invalid_model_output_fails_closed) ... ok
+test_missing_and_duplicate_ids (test_v13.CoverageTests.test_missing_and_duplicate_ids) ... ok
+test_missing_objective_not_complete (test_v13.CoverageTests.test_missing_objective_not_complete) ... ok
+test_no_evidence_no_model_call (test_v13.CoverageTests.test_no_evidence_no_model_call) ... ok
+test_original_always_retained_and_dedup (test_v13.CoverageTests.test_original_always_retained_and_dedup) ... ok
+test_pin_into_same_source (test_v13.CoverageTests.test_pin_into_same_source) ... ok
+test_plan_fallback (test_v13.CoverageTests.test_plan_fallback) ... ok
+test_uncited_reference (test_v13.CoverageTests.test_uncited_reference) ... ok
+test_whole_question_blocks_omitted_requirement (test_v13.CoverageTests.test_whole_question_blocks_omitted_requirement) ... ok
 test_batch_coverage (test_v12.ClaimTests.test_batch_coverage) ... ok
 test_budget_no_silent_truncation (test_v12.ClaimTests.test_budget_no_silent_truncation) ... ok
 test_citation_line (test_v12.ClaimTests.test_citation_line) ... ok
@@ -83,7 +102,50 @@ test_forced_web (test_v7.V7Tests.test_forced_web) ... ok
 test_memory (test_v7.V7Tests.test_memory) ... ok
 test_router_invalid (test_v7.V7Tests.test_router_invalid) ... ok
 test_source_mapping_and_char_budget (test_v7.V7Tests.test_source_mapping_and_char_budget) ... ok
-test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Verification round 1: REVISE
+test_stream_direct (test_v7.V7Tests.test_stream_direct) ... Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/3 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/1 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Optimized query: Price and storage?
+Research objective: Original user request | Price and storage?
+
+--- RESEARCH ROUND 1/2 ---
+Selected for crawling: 1
+Accumulated websites: 1
+Objective 1: PARTIAL | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: MISSING | Storage
+Evidence not sufficient. Planning another search...
+
+--- RESEARCH ROUND 2/2 ---
+Selected for crawling: 1
+Accumulated websites: 2
+Objective 1: COVERED | Price and storage?
+Objective 2: COVERED | Price
+Objective 3: COVERED | Storage
+Coverage audit failed: ValueError
+Objective planning fallback: RuntimeError
+Verification round 1: REVISE
 Issue: Unit 1: invented or unmatched evidence quote for 'The plan costs $20.' (1:4).
 Issue: Unit 1: no exact cited evidence for 'The plan costs $20.'.
 Issue: Unit 1: unused or unsupported citations [1].
@@ -154,7 +216,7 @@ Hello worldok
 test_web_mode_override (test_v7.V7Tests.test_web_mode_override) ... ok
 
 ----------------------------------------------------------------------
-Ran 87 tests in 0.266s
+Ran 105 tests in 0.379s
 
 OK
 

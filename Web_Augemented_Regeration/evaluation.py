@@ -91,6 +91,8 @@ async def evaluate_case(case, rounds, timeout, agent=None, router=None):
                 row[key] = result[key]
         row['status'] = result['verdict']
         row['claim_audit'] = result.get('claim_audit')
+        for key in ('research_objectives', 'coverage', 'coverage_history'):
+            row[key] = result.get(key)
 
     try:
         await asyncio.wait_for(execute(), timeout=timeout)
