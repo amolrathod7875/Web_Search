@@ -378,6 +378,58 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.a.target_units('explain me Redis','deep'),7)
 
 
+    def duplicate_fixture(self, complete=True, missing=None, target=2):
+        texts=['Database management systems reduce redundancy through shared storage and controlled access.', 'Transactions provide atomicity and consistent updates.', 'Security mechanisms restrict access to authorized users.', 'Database constraints enforce data integrity and valid references.', 'Transactions ensure atomic updates.']
+        draft={'units':[{'text':t,'refs':['1:1']} for t in texts],'missing':[]}
+        review={'units':[{'id':i,'ok':True,'support':[['1:1',[i]]]} for i in range(1,5)]+[{'id':5,'ok':False,'reason':f'redundant with unit {target}'}],'complete':complete,'missing':missing or []}
+        return draft,review
+
+    async def test_redundant_units_pass_without_research_if_complete(self):
+        draft,audit=self.duplicate_fixture()
+        self.mocks([PLAN,draft,audit]); out=await self.a.run_agent('explain me DBMS',mode='auto')
+        self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertEqual(out['answer'].count('[1]'),4); self.assertFalse(out['issues'])
+        self.a.multi_query_search.assert_awaited_once()
+
+    async def test_redundancy_only_incomplete_stops_as_partial(self):
+        draft,audit=self.duplicate_fixture(complete=False)
+        self.mocks([PLAN,draft,audit]); out=await self.a.run_agent('explain me DBMS',mode='auto')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertEqual(out['answer'].count('[1]'),4); self.a.multi_query_search.assert_awaited_once()
+
+    def test_duplicate_target_must_be_verified(self):
+        draft,audit=self.duplicate_fixture(target=5)
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,complete,gaps=self.a.validate_review(audit,units,EVIDENCE)
+        self.assertFalse(complete); self.assertTrue(gaps)
+        self.assertFalse(self.a.redundant_only_review(audit,accepted,units))
+
+    def test_duplicate_does_not_override_missing_requirements(self):
+        draft,audit=self.duplicate_fixture(missing=['backup and recovery'])
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,complete,gaps=self.a.validate_review(audit,units,EVIDENCE)
+        self.assertFalse(complete); self.assertIn('backup and recovery',gaps)
+        self.assertFalse(self.a.redundant_only_review(audit,accepted,units))
+
+    async def test_stable_technical_snapshot_survives_new_page_audit_failure(self):
+        draft,audit=self.duplicate_fixture(missing=['backup and recovery'])
+        other={**PAGE,'id':2,'url':'https://example.org/new','content':'Database recovery is another area of research.'}
+        other_ev=[*EVIDENCE,{**other,'passages':[{'id':'2:1','text':other['content']}]}]
+        class RateLimitError(RuntimeError): status_code=429
+        self.mocks([PLAN,draft,audit,draft,audit,draft,RateLimitError('quota exhausted')],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25'),(other_ev,'bm25')])
+        self.a.multi_query_search.side_effect=[[{'url':PAGE['url'],'title':PAGE['title']}],[{'url':other['url'],'title':other['title']}]]
+        self.a.crawl_web.side_effect=[[PAGE],[other]]
+        out=await self.a.run_agent('explain me DBMS',mode='auto')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],7)
+        self.assertEqual(out['evidence'],EVIDENCE); self.assertIn('Newly retrieved pages could not be audited',out['answer']); self.assertIn('429',out['recovery_error'])
+
+    def test_older_snapshot_eligibility_is_conservative(self):
+        for q in ['explain me Bloom Filter','explain me Redis Cache','explain me DBMS']:
+            self.assertTrue(self.a.stable_technical_explanation(q),q)
+        for q in ['explain me latest AI','explain me AI cancer diagnosis','explain me AI regulations','explain me my database','explain me tax law','explain me stock prices','DBMS advantages']:
+            self.assertFalse(self.a.stable_technical_explanation(q),q)
+
+
 class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         import llm_gateway

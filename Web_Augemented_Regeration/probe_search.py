@@ -5,15 +5,19 @@ from importlib.metadata import version
 from urllib.parse import urlsplit
 from ddgs import DDGS
 from web_urls import result_url
+from search import ALLOWED_BACKENDS
 
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('query')
-    p.add_argument('--backends', default='auto,mojeek,yahoo,google,bing,brave,duckduckgo')
+    p.add_argument('--backends', default='bing,google')
     args=p.parse_args()
     print('DDGS version:',version('ddgs'))
-    for backend in dict.fromkeys(x.strip() for x in args.backends.split(',') if x.strip()):
+    backends = list(dict.fromkeys(x.strip().lower() for x in args.backends.split(',') if x.strip()))
+    if not backends or any(b not in ALLOWED_BACKENDS for b in backends):
+        p.error('Only bing and google are enabled for this project.')
+    for backend in backends:
         print('\nBackend requested:',backend,flush=True)
         try:
             rows=DDGS(timeout=12).text(args.query,backend=backend,max_results=5)

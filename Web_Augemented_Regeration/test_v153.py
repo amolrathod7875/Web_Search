@@ -80,12 +80,12 @@ class URLs(unittest.TestCase):
 class SearchFallback(unittest.IsolatedAsyncioTestCase):
     async def test_alternate_backend_used_on_opaque_results(self):
         text=Mock(side_effect=[[{'href':'https://duckduckgo.com/go/v1/token','title':'bad'}],[{'href':'https://example.org/article','title':'RAG','body':'evidence'}]])
-        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}), patch.dict(os.environ,{'DDGS_BACKEND':'duckduckgo','DDGS_FALLBACK_BACKENDS':'google'}):
+        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}), patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':'google'}):
             sys.modules.pop('search',None)
             search=importlib.import_module('search')
             out=await search.search_web('RAG',max_results=1)
         self.assertEqual(out[0]['url'],'https://example.org/article')
-        self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['duckduckgo','google'])
+        self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['bing','google'])
     async def test_valid_primary_no_extra_search(self):
         text=Mock(return_value=[{'href':'https://example.org/a','title':'a'}])
         with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'auto','DDGS_FALLBACK_BACKENDS':'google,bing'}):
