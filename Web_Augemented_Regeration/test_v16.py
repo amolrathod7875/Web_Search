@@ -199,4 +199,65 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         result=await self.a.run_agent('DBMS advantages')
         self.assertEqual(result['rounds'],2); self.assertFalse(result['verified']); self.assertEqual(result['evidence'],[])
 
+    def compact_review(self, spans, pid='1:1', **extra):
+        return {'units':[{'id':1,'ok':True,'support':[[pid,spans]],**extra}], 'complete':True,'missing':[]}
+
+    def test_numbered_evidence_exact_source_text(self):
+        view=self.a.audit_evidence_view(EVIDENCE)
+        spans=view[0]['passages'][0]['spans']
+        self.assertEqual([n for n,t in spans],list(range(1,len(spans)+1)))
+        self.assertTrue(all(t in PAGE['content'] for _,t in spans))
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        accepted,complete,_=self.a.validate_review(self.compact_review([4]),units,EVIDENCE)
+        self.assertTrue(complete); self.assertEqual(accepted[0]['refs'],['1:1'])
+
+    def test_invalid_span_ids_fail_closed(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        for spans in ([0],[99],[True],[1,1],[],['4']):
+            accepted,complete,gaps=self.a.validate_review(self.compact_review(spans),units,EVIDENCE)
+            self.assertFalse(accepted); self.assertFalse(complete); self.assertTrue(gaps)
+
+    def test_invalid_passage_and_conflicting_refs_rejected(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        for review in (self.compact_review([1],pid='9:9'),self.compact_review([4],refs=['9:9'])):
+            self.assertFalse(self.a.validate_review(review,units,EVIDENCE)[0])
+
+    def test_numbered_support_still_checks_numbers(self):
+        units,_=self.a.validate_draft({'units':[{'text':'Database constraints prevent 99% of errors.','refs':['1:1']}]},EVIDENCE)
+        self.assertFalse(self.a.validate_review(self.compact_review([4]),units,EVIDENCE)[0])
+
+    def test_numbered_support_explicit_citation_correction(self):
+        ev=[{**PAGE,'passages':[{'id':'1:1','text':'Database transactions provide atomicity and consistent updates.'},
+                                {'id':'1:2','text':'Database constraints enforce data integrity and valid references.'}]}]
+        units,_=self.a.validate_draft(DRAFT,ev)
+        accepted,complete,_=self.a.validate_review(self.compact_review([1],pid='1:2'),units,ev)
+        self.assertTrue(complete); self.assertEqual(accepted[0]['refs'],['1:2'])
+
+    async def test_numbered_audit_three_call_path(self):
+        self.mocks([PLAN,DRAFT,self.compact_review([4])])
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertIn('spans',self.a.ask.call_args_list[-1].args[1]['evidence'][0]['passages'][0])
+
+    async def test_length_retry_once(self):
+        self.mocks([PLAN,DRAFT,RuntimeError('Incomplete LLM response: length'),self.compact_review([4])])
+        with patch.dict(os.environ,{'WEB_AUDIT_LENGTH_RETRY':'1'}):
+            out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertEqual(self.a.ask.call_args_list[-1].args[2],2200)
+        self.assertEqual(self.a.ask.call_args_list[-1].args[1],self.a.ask.call_args_list[-2].args[1])
+
+    async def test_length_retry_explicit_quick_disabled(self):
+        self.mocks([{**PLAN,'mode':'quick'},DRAFT,RuntimeError('Incomplete LLM response: length')])
+        out=await self.a.run_agent('DBMS advantages',mode='quick')
+        self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],3)
+
+    async def test_persistent_truncation_never_publishes_unreviewed(self):
+        err=RuntimeError('Incomplete LLM response: length')
+        self.mocks([PLAN,DRAFT,err,err])
+        with patch.dict(os.environ,{'WEB_AUDIT_LENGTH_RETRY':'1'}):
+            out=await self.a.run_agent('DBMS advantages')
+        self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertIn('Verification',out['recovery_error'])
+
 if __name__=='__main__': unittest.main()

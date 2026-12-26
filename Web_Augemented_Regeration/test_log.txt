@@ -9,15 +9,24 @@ test_deep_caps_bge (test_v16.AdaptiveTests.test_deep_caps_bge) ... ok
 test_deterministic_citations (test_v16.AdaptiveTests.test_deterministic_citations) ... ok
 test_evidence_diverse_facets (test_v16.AdaptiveTests.test_evidence_diverse_facets) ... ok
 test_explicit_quick_keeps_three_calls (test_v16.AdaptiveTests.test_explicit_quick_keeps_three_calls) ... ok
+test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_invalid_passage_and_conflicting_refs_rejected) ... ok
 test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
+test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
 test_invented_quote_rejected (test_v16.AdaptiveTests.test_invented_quote_rejected) ... ok
 test_latest_review_rejection_overrides_old_snapshot (test_v16.AdaptiveTests.test_latest_review_rejection_overrides_old_snapshot) ... ok
+test_length_retry_explicit_quick_disabled (test_v16.AdaptiveTests.test_length_retry_explicit_quick_disabled) ... ok
+test_length_retry_once (test_v16.AdaptiveTests.test_length_retry_once) ... ok
 test_local_recovery_before_new_search (test_v16.AdaptiveTests.test_local_recovery_before_new_search) ... ok
 test_new_pages_disable_unaudited_old_fallback (test_v16.AdaptiveTests.test_new_pages_disable_unaudited_old_fallback) ... ok
 test_no_web_no_generation (test_v16.AdaptiveTests.test_no_web_no_generation) ... ok
+test_numbered_audit_three_call_path (test_v16.AdaptiveTests.test_numbered_audit_three_call_path) ... ok
+test_numbered_evidence_exact_source_text (test_v16.AdaptiveTests.test_numbered_evidence_exact_source_text) ... ok
+test_numbered_support_explicit_citation_correction (test_v16.AdaptiveTests.test_numbered_support_explicit_citation_correction) ... ok
+test_numbered_support_still_checks_numbers (test_v16.AdaptiveTests.test_numbered_support_still_checks_numbers) ... ok
 test_omitted_audit_unit_fails (test_v16.AdaptiveTests.test_omitted_audit_unit_fails) ... ok
 test_optional_draft_gap_not_material (test_v16.AdaptiveTests.test_optional_draft_gap_not_material) ... ok
 test_partial_retained_on_later_error (test_v16.AdaptiveTests.test_partial_retained_on_later_error) ... ok
+test_persistent_truncation_never_publishes_unreviewed (test_v16.AdaptiveTests.test_persistent_truncation_never_publishes_unreviewed) ... ok
 test_pin_exact_prior_passage_with_budget (test_v16.AdaptiveTests.test_pin_exact_prior_passage_with_budget) ... ok
 test_query_dedup (test_v16.AdaptiveTests.test_query_dedup) ... ok
 test_quota_exhaustion_no_search (test_v16.AdaptiveTests.test_quota_exhaustion_no_search) ... ok
@@ -28,35 +37,27 @@ test_smart_skips_bge (test_v16.AdaptiveTests.test_smart_skips_bge) ... ok
 test_snapshot_diagnostics_match_returned_answer (test_v16.AdaptiveTests.test_snapshot_diagnostics_match_returned_answer) ... ok
 test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end) ... ok
 test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
-test_attempt_cap_and_no_invalid_sources (test_v161.BackendRegistryTests.test_attempt_cap_and_no_invalid_sources) ... ok
-test_auto_excludes_ai_encyclopedia (test_v161.BackendRegistryTests.test_auto_excludes_ai_encyclopedia) ... ok
-test_disabled_backends_never_called (test_v161.BackendRegistryTests.test_disabled_backends_never_called) ... ok
-test_empty_registry_no_search (test_v161.BackendRegistryTests.test_empty_registry_no_search) ... ok
-test_explicit_yahoo_destination (test_v161.BackendRegistryTests.test_explicit_yahoo_destination) ... ok
-test_missing_registry_uses_one_auto_not_fake_backend (test_v161.BackendRegistryTests.test_missing_registry_uses_one_auto_not_fake_backend) ... ok
-test_old_config_all_disabled_uses_real_enabled_engine (test_v161.BackendRegistryTests.test_old_config_all_disabled_uses_real_enabled_engine) ... ok
-test_opaque_brave_and_ad_redirect_rejected (test_v161.BackendRegistryTests.test_opaque_brave_and_ad_redirect_rejected) ... ok
-test_redirect_then_empty_then_success (test_v161.BackendRegistryTests.test_redirect_then_empty_then_success) ... ok
-test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
-test_success_no_fallback (test_v161.SearchTests.test_success_no_fallback) ... ok
-test_bing (test_v161.URLTests.test_bing) ... ok
-test_duck_explicit (test_v161.URLTests.test_duck_explicit) ... ok
-test_google (test_v161.URLTests.test_google) ... ok
-test_no_guess (test_v161.URLTests.test_no_guess) ... ok
-test_normal (test_v161.URLTests.test_normal) ... ok
-test_opaque (test_v161.URLTests.test_opaque) ... ok
-test_other_fields (test_v161.URLTests.test_other_fields) ... ok
-test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
-test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
-test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
-test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
-test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
-test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
-test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
-test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
-test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
-test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
-test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
+test_budget_and_ids (test_v152.EvidenceBudgetTests.test_budget_and_ids) ... ok
+test_large_pin_fails_closed (test_v152.EvidenceBudgetTests.test_large_pin_fails_closed) ... ok
+test_no_complete_passage_fails_closed (test_v152.EvidenceBudgetTests.test_no_complete_passage_fails_closed) ... ok
+test_pins_retained (test_v152.EvidenceBudgetTests.test_pins_retained) ... ok
+test_413_not_retried (test_v152.RequestBudgetTests.test_413_not_retried) ... ok
+test_large_audit_output_capped (test_v152.RequestBudgetTests.test_large_audit_output_capped) ... ok
+test_oversized_prompt_fails_before_request (test_v152.RequestBudgetTests.test_oversized_prompt_fails_before_request) ... ok
+test_retry_after (test_v152.RequestBudgetTests.test_retry_after) ... ok
+test_shrink_completion_preserving_input (test_v152.RequestBudgetTests.test_shrink_completion_preserving_input) ... ok
+test_stream_flag_preserved (test_v152.RequestBudgetTests.test_stream_flag_preserved) ... ok
+test_adaptive_clarification (test_evaluation.EvaluationTests.test_adaptive_clarification) ... ok
+test_adaptive_uses_current_planner_without_legacy_router (test_evaluation.EvaluationTests.test_adaptive_uses_current_planner_without_legacy_router) ... ok
+test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
+test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
+test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
+test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
+test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
+test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
+test_research (test_evaluation.EvaluationTests.test_research) ... ok
+test_review (test_evaluation.EvaluationTests.test_review) ... ok
+test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
 test_bootstrap (test_v14.V14Tests.test_bootstrap) ... ok
 test_changed_question (test_v14.V14Tests.test_changed_question) ... ok
 test_count_pair_denominators (test_v14.V14Tests.test_count_pair_denominators) ... ok
@@ -69,20 +70,9 @@ test_mismatch (test_v14.V14Tests.test_mismatch) ... ok
 test_paired_scores (test_v14.V14Tests.test_paired_scores) ... ok
 test_review_binding (test_v14.V14Tests.test_review_binding) ... ok
 test_unreviewed_not_accuracy (test_v14.V14Tests.test_unreviewed_not_accuracy) ... ok
-test_adaptive_clarification (test_evaluation.EvaluationTests.test_adaptive_clarification) ... ok
-test_adaptive_uses_current_planner_without_legacy_router (test_evaluation.EvaluationTests.test_adaptive_uses_current_planner_without_legacy_router) ... ok
-test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
-test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
-test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
-test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
-test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
-test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
-test_research (test_evaluation.EvaluationTests.test_research) ... ok
-test_review (test_evaluation.EvaluationTests.test_review) ... ok
-test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 1.356s
+Ran 72 tests in 0.946s
 
 OK
 Research round 1/1: ['database management system advantages file system']
@@ -92,6 +82,10 @@ Evidence: 2/3 passages | 1334/1400 estimated tokens | bge
 Evidence: 3/3 passages | 687/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
 Research round 1/1: ['database management system advantages file system']
+Research round 1/1: ['database management system advantages file system']
+Research failure: Verification: RuntimeError: Incomplete LLM response: length
+Research round 1/2: ['database management system advantages file system']
+Audit output truncated; retrying once with a 2200-token completion cap.
 Research round 1/2: ['database management system advantages file system']
 Research round 1/2: ['database management system advantages file system']
 Research round 2/2: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
@@ -100,7 +94,11 @@ Research round 1/2: ['database management system advantages file system']
 Research round 2/2: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
 Research round 1/2: ['database management system advantages file system']
 Research round 1/2: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
 Research failure: Generation: RuntimeError
+Research round 1/2: ['database management system advantages file system']
+Audit output truncated; retrying once with a 2200-token completion cap.
+Research failure: Verification: RuntimeError: Incomplete LLM response: length
 Evidence: 2/2 passages | 645/1400 estimated tokens | bm25
 Research failure: planning: DailyQuotaError (HTTP 429): daily quota exhausted
 Research round 1/1: ['database management system advantages file system']
@@ -108,42 +106,6 @@ Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
 Research failure: Generation: RuntimeError
 Research round 1/2: ['database management system advantages file system']
-DDGS enabled text backends: google, mojeek, yahoo
-DDGS requested google: 0 new usable URLs; 1 invalid/redirect results skipped
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS requested mojeek: 0 new usable URLs; 1 invalid/redirect results skipped
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS exhausted enabled backends without a usable destination. Run probe_search.py to diagnose.
-DDGS enabled text backends: mojeek
-DDGS disabled/unavailable backends skipped: google, bing
-DDGS requested mojeek: 1 new usable URLs; 0 invalid/redirect results skipped
-DDGS enabled text backends: (none)
-DDGS disabled/unavailable backends skipped: google, yandex, mojeek, yahoo, startpage, brave, bing, duckduckgo, wikipedia
-DDGS has no configured enabled web text backend.
-DDGS registry unavailable; using one auto request (backend attribution unknown).
-DDGS requested auto failed: RuntimeError: no results
-DDGS exhausted enabled backends without a usable destination. Run probe_search.py to diagnose.
-DDGS enabled text backends: startpage
-DDGS disabled/unavailable backends skipped: google, bing
-DDGS requested startpage: 1 new usable URLs; 0 invalid/redirect results skipped
-DDGS enabled text backends: brave, duckduckgo, yahoo
-DDGS requested duckduckgo: 0 new usable URLs; 1 invalid/redirect results skipped
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS requested brave failed: RuntimeError: No results found
-DDGS requested yahoo: 1 new usable URLs; 0 invalid/redirect results skipped
-DDGS enabled text backends: google, mojeek
-DDGS requested google: 0 new usable URLs; 1 invalid/redirect results skipped
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS requested mojeek: 1 new usable URLs; 0 invalid/redirect results skipped
-DDGS enabled text backends: google, mojeek
-DDGS requested google: 1 new usable URLs; 0 invalid/redirect results skipped
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-DDGS enabled text backends: duckduckgo, google
-DDGS requested duckduckgo: 0 new usable URLs; 1 invalid/redirect results skipped
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS requested google: 1 new usable URLs; 0 invalid/redirect results skipped
-DDGS enabled text backends: duckduckgo, google
-DDGS disabled/unavailable backends skipped: bing
-DDGS requested google: 1 new usable URLs; 0 invalid/redirect results skipped
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Groq HTTP 429: provider requested a 0.5s retry delay.
