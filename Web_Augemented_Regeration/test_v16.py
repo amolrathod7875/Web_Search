@@ -283,6 +283,58 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('Audit omitted units',result['recovery_error'])
 
 
+    async def test_false_clarification_recovers_without_model_retry(self):
+        self.a.ask=AsyncMock(return_value={'clarification':'No clarification needed.'})
+        plan=await self.a.plan_request('explain me RAG',mode='auto')
+        self.assertEqual(plan['clarification'],''); self.assertEqual(plan['mode'],'smart')
+        self.assertEqual(len(plan['queries']),2); self.a.ask.assert_awaited_once()
+
+    async def test_instruction_not_clarification_in_deep(self):
+        self.a.ask=AsyncMock(return_value={'clarification':'Provide a comprehensive overview of AI.'})
+        plan=await self.a.plan_request('explain me AI',mode='deep')
+        self.assertEqual(plan['mode'],'deep'); self.assertEqual(len(plan['queries']),3)
+        self.assertFalse(plan['clarification'])
+
+    async def test_actual_ambiguity_clarifies(self):
+        self.a.ask=AsyncMock(return_value={'clarification':'Which document do you mean?'})
+        plan=await self.a.plan_request('explain this document',mode='auto')
+        self.assertEqual(plan['clarification'],'Which document do you mean?')
+
+    async def test_planner_timeout_local_only_for_clear_topic(self):
+        self.a.ask=AsyncMock(side_effect=TimeoutError())
+        plan=await self.a.plan_request('explain me AI',mode='auto')
+        self.assertEqual(plan['query'],'explain me AI')
+        with self.assertRaises(TimeoutError): await self.a.plan_request('explain my account',mode='auto')
+        with self.assertRaises(TimeoutError): await self.a.plan_request('explain this',mode='auto')
+
+    async def test_definition_only_plan_expands(self):
+        self.a.ask=AsyncMock(return_value={'query':'Define AI','mode':'quick','objectives':['AI definition'],'queries':['AI definition'],'clarification':'No clarification needed.'})
+        plan=await self.a.plan_request('explain me AI',mode='auto')
+        self.assertEqual(plan['query'],'explain me AI'); self.assertEqual(plan['mode'],'smart')
+        self.assertEqual(len(plan['queries']),2); self.assertGreaterEqual(len(plan['objectives']),3)
+
+    async def test_broad_one_unit_cannot_pass(self):
+        self.mocks([{**PLAN,'mode':'quick'},DRAFT,REVIEW])
+        result=await self.a.run_agent('explain me DBMS',mode='quick')
+        self.assertEqual(result['verdict'],'PARTIAL'); self.assertTrue(result['verified'])
+        self.assertIn('at least 3',result['issues'][0]); self.assertEqual(result['logical_llm_calls'],3)
+
+    async def test_broad_complete_supported_answer_passes(self):
+        texts=['Database management systems reduce redundancy through shared storage and controlled access.', 'Transactions provide atomicity and consistent updates.', 'Security mechanisms restrict access to authorized users.']
+        draft={'units':[{'text':t,'refs':['1:1']} for t in texts],'missing':[]}
+        audit={'units':[{'id':i,'ok':True,'support':[['1:1',[i]]]} for i in range(1,4)],'complete':True,'missing':[]}
+        self.mocks([{**PLAN,'mode':'quick'},draft,audit])
+        result=await self.a.run_agent('explain me DBMS',mode='quick')
+        self.assertEqual(result['verdict'],'PASS'); self.assertEqual(result['logical_llm_calls'],3)
+        self.assertEqual(result['answer'].count('[1]'),3)
+
+    def test_depth_guard_respects_narrow_requests(self):
+        self.assertEqual(self.a.minimum_units('explain me AI','deep'),4)
+        self.assertEqual(self.a.minimum_units('explain me AI in one sentence','deep'),1)
+        self.assertEqual(self.a.minimum_units('explain why RAG reduces hallucination','smart'),1)
+        self.assertIsNone(self.a.educational_topic('explain my password'))
+
+
 class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         import llm_gateway
@@ -347,5 +399,21 @@ class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ,{'COHERE_API_KEY':''}),patch.object(self.g.urllib.request,'build_opener') as open_mock:
             with self.assertRaises(self.g.ProviderError): self.g.cohere_request('Return JSON',{},650)
         open_mock.assert_not_called()
+
+    async def test_planning_local_recovery_does_not_consume_groq(self):
+        groq=AsyncMock()
+        with patch.object(self.g,'cohere_request',side_effect=self.g.ProviderError('timeout',retryable=True)):
+            with self.assertRaises(self.g.ProviderError):
+                await self.g.route_json('planning','plan',{'local_plan_available':True},650,groq)
+        groq.assert_not_awaited()
+
+    def test_cohere_v2_usage(self):
+        import json
+        from unittest.mock import MagicMock
+        body={'finish_reason':'COMPLETE','message':{'content':[{'type':'text','text':json.dumps(PLAN)}]},'usage':{'tokens':{'input_tokens':321,'output_tokens':45}}}
+        opener=MagicMock();opener.open.return_value.__enter__.return_value.read.return_value=json.dumps(body).encode()
+        with patch.object(self.g.urllib.request,'build_opener',return_value=opener):
+            plan,i,o=self.g.cohere_request('Return JSON',{},650)
+        self.assertEqual((i,o),(321,45))
 
 if __name__=='__main__': unittest.main()

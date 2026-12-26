@@ -71,3 +71,27 @@ Experimental: `WEB_GENERATOR_PROVIDER=cohere` routes draft generation to Cohere 
 Audit structure/JSON failures now receive one bounded retry in recovery-enabled modes, sharing the existing truncation retry budget (`WEB_AUDIT_LENGTH_RETRY=1`); explicit `/quick` remains capped at three logical calls. The retry reports only safe local schema diagnostics and the required unit IDs. Evidence and numeric validation are unchanged. Unverified claims are not published if the retry fails.
 
 Run `python -u main.py` and try `/web Explain me RAG`. Expect `LLM route: planning -> Cohere`, followed by Groq generation and verification. Run `python -m unittest -v test_v16.py` for offline gateway and verification tests. No changes to DDGS, Crawl4AI, BM25, BGE or the permanent entry point are needed.
+
+## Stabilization: broad explanations and planner recovery
+
+The terminal entry point remains `python -u main.py`. Replace only the files in this update; keep the local `.env` and existing DDGS configuration.
+
+- A clarification must be an actual question, not a status message such as `No clarification needed.` or an instruction to the answer writer.
+- A conservative local educational plan is available for standalone `explain me TOPIC`/overview requests if the model's plan fails. No history is copied into that local plan. The fallback is for planning only: all factual answers still require crawled evidence and review.
+- Broad educational requests in auto mode use at least Smart research. A broad explanation needs at least three independently supported units (four in Deep) before it can receive PASS. This is a depth heuristic, not proof of semantic completeness. Explicit brevity and narrow questions are not subject to that floor. Unsupported statements are never added to satisfy the floor.
+- Cohere planning timeouts use a 10-second socket timeout; clear educational requests can recover locally without an additional Groq planning request. This is not a hard end-to-end wall-clock deadline.
+- Cohere V2 usage reporting now checks `usage.tokens` before the legacy `meta.tokens` field.
+
+Recommended settings (retain your existing authorized keys):
+
+```dotenv
+WEB_PLANNER_PROVIDER=cohere
+WEB_GENERATOR_PROVIDER=groq
+WEB_VERIFIER_PROVIDER=groq
+WEB_LLM_FALLBACK=1
+WEB_PROVIDER_DEBUG=1
+```
+
+For a separate controlled comparison only, `WEB_GENERATOR_PROVIDER=cohere` sends drafting to Cohere and retains Groq verification. Use one authorized key per provider in this application. No account rotation or quota pooling is implemented. Review provider limits and usage. The verifier still depends on Groq availability.
+
+Offline test: `python -m unittest -v test_v16`. Live tests: start a clean session with `/auto`, then ask `/web explain me AI` and `/web explain me RAG`; use `/quick` for a narrow factual question. Save logs, inspect the sources and independently judge answer quality. A PASS label is not independent accuracy evidence. Frontend work is deferred pending live evaluation.

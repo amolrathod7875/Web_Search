@@ -57,7 +57,7 @@ def cohere_request(prompt, payload, cap):
         headers={'Authorization':'Bearer '+key,'Content-Type':'application/json',
                  'Accept':'application/json'},method='POST')
     try:
-        with urllib.request.build_opener(_NoRedirect()).open(req,timeout=20) as response:
+        with urllib.request.build_opener(_NoRedirect()).open(req,timeout=10) as response:
             raw = response.read(1_000_001)
     except urllib.error.HTTPError as exc:
         status = exc.code
@@ -75,7 +75,7 @@ def cohere_request(prompt, payload, cap):
         parsed=json.loads(text)
         if not isinstance(parsed,dict): raise ValueError('JSON object required')
         meta=result.get('meta') or {}
-        tokens=meta.get('tokens') or {}
+        tokens=(result.get('usage') or {}).get('tokens') or meta.get('tokens') or {}
         return parsed,tokens.get('input_tokens'),tokens.get('output_tokens')
     except (ValueError,KeyError,TypeError,AttributeError):
         raise ProviderError('Cohere returned incomplete or invalid structured JSON.',retryable=True) from None
@@ -84,7 +84,7 @@ def cohere_request(prompt, payload, cap):
 def _plan_shape(value):
     """Cheap envelope check before accepting a Cohere planner response."""
     return (isinstance(value,dict) and isinstance(value.get('clarification',''),str)
-        and (bool(value.get('clarification','').strip()) or
+        and (value.get('clarification','').strip().endswith('?') or
             (isinstance(value.get('query'),str) and bool(value['query'].strip())
              and len(value['query'])<=1000 and value.get('mode') in ('quick','smart','deep')
              and isinstance(value.get('objectives'),list)
@@ -105,7 +105,8 @@ async def route_json(task,prompt,payload,cap,groq_call):
             return result
         except ProviderError as exc:
             # One cross-provider fallback, never to another Cohere account.
-            if not exc.retryable or os.getenv('WEB_LLM_FALLBACK','1')!='1':
+            if (not exc.retryable or os.getenv('WEB_LLM_FALLBACK','1')!='1' or
+                    (task=='planning' and payload.get('local_plan_available') is True)):
                 raise
             print(f'LLM fallback: {task} -> Groq (Cohere unavailable or invalid response)')
     print(f'LLM route: {task} -> Groq')
