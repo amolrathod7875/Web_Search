@@ -260,4 +260,92 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],4)
         self.assertIn('Verification',out['recovery_error'])
 
+    async def test_audit_schema_retry_once(self):
+        self.mocks([PLAN,DRAFT,{'units':[],'complete':True,'missing':[]},self.compact_review([4])])
+        result=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(result['verdict'],'PASS')
+        self.assertEqual(result['logical_llm_calls'],4)
+        feedback=self.a.ask.call_args_list[-1].args[1]
+        self.assertEqual(feedback['schema_feedback'],'Audit omitted units')
+        self.assertEqual(feedback['required_unit_ids'],[1])
+
+    async def test_audit_schema_error_reported_without_repair_in_quick(self):
+        self.mocks([{**PLAN,'mode':'quick'},DRAFT,{'units':[],'complete':True,'missing':[]}])
+        result=await self.a.run_agent('DBMS advantages',mode='quick')
+        self.assertFalse(result['verified']);self.assertEqual(result['logical_llm_calls'],3)
+        self.assertIn('Audit omitted units',result['recovery_error'])
+
+    async def test_invalid_audit_twice_fails_closed(self):
+        bad={'units':[],'complete':True,'missing':[]}
+        self.mocks([PLAN,DRAFT,bad,bad])
+        result=await self.a.run_agent('DBMS advantages')
+        self.assertFalse(result['verified']);self.assertEqual(result['logical_llm_calls'],4)
+        self.assertIn('Audit omitted units',result['recovery_error'])
+
+
+class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        import llm_gateway
+        self.g=llm_gateway
+        self.env=patch.dict(os.environ,{'WEB_PLANNER_PROVIDER':'cohere','WEB_GENERATOR_PROVIDER':'groq',
+            'WEB_VERIFIER_PROVIDER':'groq','WEB_LLM_FALLBACK':'1','COHERE_API_KEY':'test-key-only'},clear=False)
+        self.env.start();self.addCleanup(self.env.stop)
+
+    async def test_cohere_planner_groq_generator_and_verifier(self):
+        groq=AsyncMock(return_value=({'result':'ok'},120,20))
+        with patch.object(self.g,'cohere_request',return_value=(PLAN,200,40)) as cohere:
+            result=await self.g.route_json('planning','plan',{},650,groq)
+            self.assertEqual(result,PLAN);groq.assert_not_awaited()
+            await self.g.route_json('generation','draft',{},1000,groq)
+            await self.g.route_json('verification','audit',{},1300,groq)
+            self.assertEqual(cohere.call_count,1);self.assertEqual(groq.await_count,2)
+
+    async def test_one_cross_provider_fallback_on_rate_limit(self):
+        groq=AsyncMock(return_value=(PLAN,100,50))
+        with patch.object(self.g,'cohere_request',side_effect=self.g.ProviderError('limited',status=429,retryable=True)) as cohere:
+            result=await self.g.route_json('planning','plan',{},650,groq)
+        self.assertEqual(result,PLAN);groq.assert_awaited_once();cohere.assert_called_once()
+
+    async def test_invalid_plan_falls_back_once(self):
+        groq=AsyncMock(return_value=(PLAN,100,50))
+        with patch.object(self.g,'cohere_request',return_value=({'queries':[]},1,1)):
+            self.assertEqual(await self.g.route_json('planning','plan',{},650,groq),PLAN)
+        groq.assert_awaited_once()
+
+    async def test_fallback_disabled(self):
+        groq=AsyncMock()
+        with patch.dict(os.environ,{'WEB_LLM_FALLBACK':'0'}), patch.object(self.g,'cohere_request',side_effect=self.g.ProviderError('limited',status=429,retryable=True)):
+            with self.assertRaises(self.g.ProviderError): await self.g.route_json('planning','plan',{},650,groq)
+        groq.assert_not_awaited()
+
+    async def test_auth_errors_do_not_trigger_fallback(self):
+        groq=AsyncMock()
+        with patch.object(self.g,'cohere_request',side_effect=self.g.ProviderError('auth',status=401)):
+            with self.assertRaises(self.g.ProviderError): await self.g.route_json('planning','plan',{},650,groq)
+        groq.assert_not_awaited()
+
+    async def test_cohere_verifier_not_allowed(self):
+        groq=AsyncMock()
+        with patch.dict(os.environ,{'WEB_VERIFIER_PROVIDER':'cohere'}):
+            with self.assertRaises(self.g.ProviderError): await self.g.route_json('verification','audit',{},1300,groq)
+        groq.assert_not_awaited()
+
+    def test_cohere_v2_response_and_request_shape(self):
+        import json
+        from unittest.mock import MagicMock
+        body={'finish_reason':'COMPLETE','message':{'content':[{'type':'text','text':json.dumps(PLAN)}]},'meta':{'tokens':{'input_tokens':100,'output_tokens':50}}}
+        opener=MagicMock();opener.open.return_value.__enter__.return_value.read.return_value=json.dumps(body).encode()
+        with patch.object(self.g.urllib.request,'build_opener',return_value=opener):
+            plan,i,o=self.g.cohere_request('Return JSON',{'question':'DBMS'},650)
+        self.assertEqual((plan,i,o),(PLAN,100,50))
+        request=opener.open.call_args.args[0]
+        self.assertEqual(request.full_url,'https://api.cohere.com/v2/chat')
+        self.assertEqual(request.get_header('Authorization'),'Bearer test-key-only')
+        self.assertEqual(json.loads(request.data)['response_format'],{'type':'json_object'})
+
+    def test_missing_key_never_calls_network(self):
+        with patch.dict(os.environ,{'COHERE_API_KEY':''}),patch.object(self.g.urllib.request,'build_opener') as open_mock:
+            with self.assertRaises(self.g.ProviderError): self.g.cohere_request('Return JSON',{},650)
+        open_mock.assert_not_called()
+
 if __name__=='__main__': unittest.main()

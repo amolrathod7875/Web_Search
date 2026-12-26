@@ -1,5 +1,7 @@
 test_audit_cannot_silently_change_citation (test_v16.AdaptiveTests.test_audit_cannot_silently_change_citation) ... ok
 test_audit_explicit_citation_repair (test_v16.AdaptiveTests.test_audit_explicit_citation_repair) ... ok
+test_audit_schema_error_reported_without_repair_in_quick (test_v16.AdaptiveTests.test_audit_schema_error_reported_without_repair_in_quick) ... ok
+test_audit_schema_retry_once (test_v16.AdaptiveTests.test_audit_schema_retry_once) ... ok
 test_auto_quick_repairs_same_evidence_once (test_v16.AdaptiveTests.test_auto_quick_repairs_same_evidence_once) ... ok
 test_carry_only_same_exact_passage (test_v16.AdaptiveTests.test_carry_only_same_exact_passage) ... ok
 test_compact_budget (test_v16.AdaptiveTests.test_compact_budget) ... ok
@@ -9,6 +11,7 @@ test_deep_caps_bge (test_v16.AdaptiveTests.test_deep_caps_bge) ... ok
 test_deterministic_citations (test_v16.AdaptiveTests.test_deterministic_citations) ... ok
 test_evidence_diverse_facets (test_v16.AdaptiveTests.test_evidence_diverse_facets) ... ok
 test_explicit_quick_keeps_three_calls (test_v16.AdaptiveTests.test_explicit_quick_keeps_three_calls) ... ok
+test_invalid_audit_twice_fails_closed (test_v16.AdaptiveTests.test_invalid_audit_twice_fails_closed) ... ok
 test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_invalid_passage_and_conflicting_refs_rejected) ... ok
 test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
 test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
@@ -37,50 +40,32 @@ test_smart_skips_bge (test_v16.AdaptiveTests.test_smart_skips_bge) ... ok
 test_snapshot_diagnostics_match_returned_answer (test_v16.AdaptiveTests.test_snapshot_diagnostics_match_returned_answer) ... ok
 test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end) ... ok
 test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
-test_budget_and_ids (test_v152.EvidenceBudgetTests.test_budget_and_ids) ... ok
-test_large_pin_fails_closed (test_v152.EvidenceBudgetTests.test_large_pin_fails_closed) ... ok
-test_no_complete_passage_fails_closed (test_v152.EvidenceBudgetTests.test_no_complete_passage_fails_closed) ... ok
-test_pins_retained (test_v152.EvidenceBudgetTests.test_pins_retained) ... ok
-test_413_not_retried (test_v152.RequestBudgetTests.test_413_not_retried) ... ok
-test_large_audit_output_capped (test_v152.RequestBudgetTests.test_large_audit_output_capped) ... ok
-test_oversized_prompt_fails_before_request (test_v152.RequestBudgetTests.test_oversized_prompt_fails_before_request) ... ok
-test_retry_after (test_v152.RequestBudgetTests.test_retry_after) ... ok
-test_shrink_completion_preserving_input (test_v152.RequestBudgetTests.test_shrink_completion_preserving_input) ... ok
-test_stream_flag_preserved (test_v152.RequestBudgetTests.test_stream_flag_preserved) ... ok
-test_adaptive_clarification (test_evaluation.EvaluationTests.test_adaptive_clarification) ... ok
-test_adaptive_uses_current_planner_without_legacy_router (test_evaluation.EvaluationTests.test_adaptive_uses_current_planner_without_legacy_router) ... ok
-test_api_error (test_evaluation.EvaluationTests.test_api_error) ... ok
-test_citations (test_evaluation.EvaluationTests.test_citations) ... ok
-test_clarify (test_evaluation.EvaluationTests.test_clarify) ... ok
-test_dataset (test_evaluation.EvaluationTests.test_dataset) ... ok
-test_followup (test_evaluation.EvaluationTests.test_followup) ... ok
-test_partial (test_evaluation.EvaluationTests.test_partial) ... ok
-test_research (test_evaluation.EvaluationTests.test_research) ... ok
-test_review (test_evaluation.EvaluationTests.test_review) ... ok
-test_timeout (test_evaluation.EvaluationTests.test_timeout) ... ok
-test_bootstrap (test_v14.V14Tests.test_bootstrap) ... ok
-test_changed_question (test_v14.V14Tests.test_changed_question) ... ok
-test_count_pair_denominators (test_v14.V14Tests.test_count_pair_denominators) ... ok
-test_external_blank_rejected (test_v14.V14Tests.test_external_blank_rejected) ... ok
-test_external_not_verified (test_v14.V14Tests.test_external_not_verified) ... ok
-test_fingerprint_excludes_secret (test_v14.V14Tests.test_fingerprint_excludes_secret) ... ok
-test_holdout (test_v14.V14Tests.test_holdout) ... ok
-test_incomplete (test_v14.V14Tests.test_incomplete) ... ok
-test_mismatch (test_v14.V14Tests.test_mismatch) ... ok
-test_paired_scores (test_v14.V14Tests.test_paired_scores) ... ok
-test_review_binding (test_v14.V14Tests.test_review_binding) ... ok
-test_unreviewed_not_accuracy (test_v14.V14Tests.test_unreviewed_not_accuracy) ... ok
+test_auth_errors_do_not_trigger_fallback (test_v16.ProviderGatewayTests.test_auth_errors_do_not_trigger_fallback) ... ok
+test_cohere_planner_groq_generator_and_verifier (test_v16.ProviderGatewayTests.test_cohere_planner_groq_generator_and_verifier) ... ok
+test_cohere_v2_response_and_request_shape (test_v16.ProviderGatewayTests.test_cohere_v2_response_and_request_shape) ... ok
+test_cohere_verifier_not_allowed (test_v16.ProviderGatewayTests.test_cohere_verifier_not_allowed) ... ok
+test_fallback_disabled (test_v16.ProviderGatewayTests.test_fallback_disabled) ... ok
+test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_plan_falls_back_once) ... ok
+test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
+test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
 
 ----------------------------------------------------------------------
-Ran 72 tests in 0.946s
+Ran 50 tests in 0.472s
 
 OK
+Research round 1/1: ['database management system advantages file system']
+Research failure: Verification: AuditSchemaError: Audit omitted units
+Research round 1/2: ['database management system advantages file system']
+Audit schema invalid: Audit omitted units ; retrying once.
 Research round 1/1: ['database management system advantages file system']
 Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 Evidence: 2/3 passages | 1334/1400 estimated tokens | bge
 Evidence: 3/3 passages | 687/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
+Audit schema invalid: Audit omitted units ; retrying once.
+Research failure: Verification: AuditSchemaError: Audit omitted units
 Research round 1/1: ['database management system advantages file system']
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: RuntimeError: Incomplete LLM response: length
@@ -102,10 +87,25 @@ Research failure: Verification: RuntimeError: Incomplete LLM response: length
 Evidence: 2/2 passages | 645/1400 estimated tokens | bm25
 Research failure: planning: DailyQuotaError (HTTP 429): daily quota exhausted
 Research round 1/1: ['database management system advantages file system']
+Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
 Research failure: Generation: RuntimeError
 Research round 1/2: ['database management system advantages file system']
-Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
-Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
-Groq HTTP 429: provider requested a 0.5s retry delay.
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=200 | output tokens=40
+LLM route: generation -> Groq
+LLM generation: groq | input tokens=120 | output tokens=20
+LLM route: verification -> Groq
+LLM verification: groq | input tokens=120 | output tokens=20
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=1 | output tokens=1
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50
+LLM route: planning -> Cohere
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50

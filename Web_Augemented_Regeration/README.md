@@ -47,3 +47,27 @@ The verifier now receives the same selected passages as generation, divided into
 Drafts are prompted to express one main factual point per unit (preferably 15–35 words) and audits use concise rejection reasons. Ordinary audits retain the 1,300–1,500 completion-token cap. On `Incomplete LLM response: length`, one retry per question is permitted with a requested cap of 2,200, subject to the existing shared request budget. Explicit Quick mode never adds this retry. Set `WEB_AUDIT_LENGTH_RETRY=0` to disable the optional retry. Truncated JSON is never accepted. The extra retry may cause additional provider throttling. The normal successful path remains three logical LLM requests; a repaired path may take five, or six with a truncation retry.
 
 No provider, dependency or entry-point changes. Retain your existing `.env`. Run `python -u main.py`. Before another architecture update, measure several actual queries and independently inspect their claims and citations; offline tests do not establish live accuracy or latency. DDGS can still have intermittent upstream failures, and the Groq account's TPM/RPD limits are unchanged.
+
+## Multi-provider planning gateway
+
+Use one authorized Cohere API key for this standalone project. The gateway uses Cohere's V2 Chat API through Python's standard library; no new SDK is needed. Keep `GROQ_API_KEY` and `GROQ_MODEL` unchanged. Add the following to your private local `.env`:
+
+```dotenv
+COHERE_API_KEY=your_authorized_key
+COHERE_MODEL=command-r7b-12-2024
+WEB_PLANNER_PROVIDER=cohere
+WEB_GENERATOR_PROVIDER=groq
+WEB_VERIFIER_PROVIDER=groq
+WEB_LLM_FALLBACK=1
+WEB_PROVIDER_DEBUG=1
+```
+
+By default (if task provider settings are absent), all tasks stay on Groq. With the above settings, Cohere performs the single consolidated planning call and Groq generates and verifies the answer. A transient Cohere failure or invalid structured planning envelope can trigger one Groq fallback; there is no same-provider retry or key rotation. Configuration/authentication errors are surfaced, not hidden by fallback. Set `WEB_LLM_FALLBACK=0` to disable cross-provider fallback. Use only keys and quotas authorized for this project. Never commit `.env`. The explicit `/chat` command and legacy agent continue to use Groq.
+
+Provider routing and input/output token usage (when reported by the provider) are printed per completed call; `logical_llm_calls` counts engine-level requests, not physical provider fallback attempts. Set `WEB_PROVIDER_DEBUG=0` to hide token usage lines. Provider rate limits and token accounting differ; these logs do not predict quota resets. The gateway has not been tested against live Cohere or Groq APIs in this environment.
+
+Experimental: `WEB_GENERATOR_PROVIDER=cohere` routes draft generation to Cohere for all modes; do not enable for production or legal research before independent evaluation. Verification must remain on Groq for this release. `WEB_PLANNER_PROVIDER=groq` restores the previous planner.
+
+Audit structure/JSON failures now receive one bounded retry in recovery-enabled modes, sharing the existing truncation retry budget (`WEB_AUDIT_LENGTH_RETRY=1`); explicit `/quick` remains capped at three logical calls. The retry reports only safe local schema diagnostics and the required unit IDs. Evidence and numeric validation are unchanged. Unverified claims are not published if the retry fails.
+
+Run `python -u main.py` and try `/web Explain me RAG`. Expect `LLM route: planning -> Cohere`, followed by Groq generation and verification. Run `python -m unittest -v test_v16.py` for offline gateway and verification tests. No changes to DDGS, Crawl4AI, BM25, BGE or the permanent entry point are needed.
