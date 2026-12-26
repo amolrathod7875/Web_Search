@@ -82,6 +82,36 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         review2={'units':[{'id':1,'ok':True,'quotes':[{'id':'1:2','quote':'Security mechanisms restrict access to authorized users.'}]}],'complete':True,'missing':[]}
         self.mocks([PLAN,DRAFT,partial,draft2,review2],evidence=[(EVIDENCE,'bm25'),(ev2,'bm25')]); out=await self.a.run_agent('DBMS advantages')
         self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],5); self.a.multi_query_search.assert_awaited_once(); self.a.crawl_web.assert_awaited_once()
+    async def test_auto_quick_repairs_same_evidence_once(self):
+        plan={**PLAN,'mode':'quick'}
+        partial={**REVIEW,'complete':False,'missing':['security']}
+        self.mocks([plan,DRAFT,partial,DRAFT,REVIEW],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25')])
+        result=await self.a.run_agent('DBMS advantages',mode='auto')
+        self.assertEqual(result['verdict'],'PASS')
+        self.assertEqual(result['logical_llm_calls'],5)
+        self.a.multi_query_search.assert_awaited_once()
+        self.a.crawl_web.assert_awaited_once()
+        self.assertTrue(self.a.ask.call_args_list[3].args[1]['previously_supported_points'])
+    async def test_explicit_quick_keeps_three_calls(self):
+        plan={**PLAN,'mode':'quick'}
+        partial={**REVIEW,'complete':False,'missing':['security']}
+        self.mocks([plan,DRAFT,partial]); result=await self.a.run_agent('DBMS advantages',mode='quick')
+        self.assertEqual(result['verdict'],'PARTIAL'); self.assertEqual(result['logical_llm_calls'],3)
+    async def test_optional_draft_gap_not_material(self):
+        self.mocks([PLAN,{**DRAFT,'missing':['optional example']},REVIEW]); result=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(result['verdict'],'PASS'); self.assertEqual(result['issues'],[])
+    def test_rejected_quote_names_claim_for_recovery(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        bad={**REVIEW,'units':[{'id':1,'ok':True,'quotes':[{'id':'1:1','quote':'invented quote'}]}]}
+        accepted,complete,gaps=self.a.validate_review(bad,units,EVIDENCE)
+        self.assertFalse(complete); self.assertFalse(accepted); self.assertIn(units[0]['text'],gaps[0])
+    def test_evidence_diverse_facets(self):
+        texts=['Security mechanisms restrict access to authorized users and protect sensitive database records.', 'Transactions provide atomicity and consistent updates for multiple concurrent database operations.', 'Database constraints enforce data integrity and valid references for persistent records.']
+        pages=[{**PAGE,'id':i,'url':f'https://example.org/{i}','content':text} for i,text in enumerate(texts,1)]
+        with patch.object(self.e,'count',side_effect=len):
+            ev,_=self.e.select_compact('DBMS advantages',['security','transactions','integrity'],pages,'smart')
+        self.assertEqual({s['id'] for s in ev},{1,2,3})
+
     async def test_quota_exhaustion_no_search(self):
         with patch.object(self.a,'daily_quota_message',return_value='daily quota exhausted'):
             out=await self.a.run_agent('DBMS advantages')

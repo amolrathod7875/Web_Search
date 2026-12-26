@@ -16,19 +16,19 @@ def evidence_view(sources):
 
 def select_compact(question, objectives, sources, mode, *, previous=(), scorer=None):
     """Choose complete small passages against the final prompt budget, not before it."""
-    limit = min(int(os.getenv('WEB_V16_EVIDENCE_TOKENS','1400')),
+    limit = min(int(os.getenv('WEB_V16_EVIDENCE_TOKENS','2000')),
                 int(os.getenv('WEB_EVIDENCE_TOKEN_BUDGET','2200')))
     if limit < 256: raise ValueError('Evidence budget too small')
     candidates=[]; seen=set()
     for s in sources:
-        for j,text in enumerate(split_passages(s['content'], max_words=80, overlap=12),1):
+        for j,text in enumerate(split_passages(s['content'], max_words=60, overlap=10),1):
             tokens=tokenize(text)
             key=' '.join(text.casefold().split())
             if len(tokens)<8 or key in seen: continue
             seen.add(key)
             candidates.append({'source':s,'id':f"{s['id']}:{j}",'text':text,'tokens':tokens})
     if not candidates: return [], 'bm25'
-    qs=list(dict.fromkeys([question,*objectives]))[:6]
+    qs=list(dict.fromkeys([question,*objectives]))[:9]
     lex=bm25_matrix(candidates,qs)
     # Per-objective normalization makes distinct facets comparable.
     scaled=[[x/m if m>0 else 0 for x in row] for row,m in ((r,max(r)) for r in lex)]
@@ -67,7 +67,7 @@ def select_compact(question, objectives, sources, mode, *, previous=(), scorer=N
         chosen.append(i); chosen_ids.add(c['id']); counts[sid]+=1; return True
     # Reserve evidence for each actual objective before broad relevance fills the budget.
     for row in scaled[1:] or scaled[:1]:
-        if any(row[i]>=.7 for i in chosen): continue
+        if any(row[i]>=.85 for i in chosen): continue
         for i in sorted(range(len(candidates)),key=lambda i:(-row[i], i not in reranked if reranked else False,-relevance[i],i)):
             if row[i]<=0: break
             if add(i): break
@@ -75,8 +75,8 @@ def select_compact(question, objectives, sources, mode, *, previous=(), scorer=N
         words=set(candidates[i]['tokens'])
         redundancy=max((len(words & set(candidates[j]['tokens']))/max(1,len(words | set(candidates[j]['tokens']))) for j in chosen),default=0)
         return relevance[i]-.45*redundancy-.12*counts[candidates[i]['source']['id']]+(.08 if candidates[i]['id'] not in old_ids else 0)
-    while len(chosen)<10:
+    while len(chosen)<12:
         if not any(add(i) for i in sorted(range(len(candidates)),key=lambda i:(i not in reranked if reranked else False,-priority(i),i))): break
     result=materialize(chosen)
-    print(f'V16 evidence: {len(chosen)}/{len(candidates)} passages | {count(packed(evidence_view(result)))}/{limit} estimated tokens | {backend}')
+    print(f'Evidence: {len(chosen)}/{len(candidates)} passages | {count(packed(evidence_view(result)))}/{limit} estimated tokens | {backend}')
     return result,backend

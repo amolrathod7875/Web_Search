@@ -1,3 +1,5 @@
+> Current installation and entry point: see [README.md](README.md). The instructions below are the historical experimental release notes; `main.py` now launches the adaptive engine.
+
 # V16 — Adaptive, quota-aware live web search (experimental)
 
 ## Install and test
