@@ -1,3 +1,23 @@
+test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
+test_success_no_fallback (test_v161.SearchTests.test_success_no_fallback) ... ok
+test_bing (test_v161.URLTests.test_bing) ... ok
+test_duck_explicit (test_v161.URLTests.test_duck_explicit) ... ok
+test_google (test_v161.URLTests.test_google) ... ok
+test_no_guess (test_v161.URLTests.test_no_guess) ... ok
+test_normal (test_v161.URLTests.test_normal) ... ok
+test_opaque (test_v161.URLTests.test_opaque) ... ok
+test_other_fields (test_v161.URLTests.test_other_fields) ... ok
+test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
+test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
+test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
+test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
+test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
+test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
+test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
+test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
+test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
+test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
+test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
 test_compact_budget (test_v16.AdaptiveTests.test_compact_budget) ... ok
 test_deep_caps_bge (test_v16.AdaptiveTests.test_deep_caps_bge) ... ok
 test_deterministic_citations (test_v16.AdaptiveTests.test_deterministic_citations) ... ok
@@ -15,9 +35,20 @@ test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end)
 test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.274s
+Ran 35 tests in 0.315s
 
 OK
+DDGS backend google: 0 usable unique URLs accumulated; 1 invalid/redirect results skipped
+  Rejections: unresolved duckduckgo search/redirect URL: 1
+DDGS backend mojeek: 1 usable unique URLs accumulated; 0 invalid/redirect results skipped
+DDGS backend auto: 1 usable unique URLs accumulated; 0 invalid/redirect results skipped
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+DDGS backend duckduckgo: 0 usable unique URLs accumulated; 1 invalid/redirect results skipped
+  Rejections: unresolved duckduckgo search/redirect URL: 1
+DDGS backend google: 1 usable unique URLs accumulated; 0 invalid/redirect results skipped
+DDGS backend auto: 1 usable unique URLs accumulated; 0 invalid/redirect results skipped
 V16 evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 V16 evidence: 2/2 passages | 1341/1400 estimated tokens | bge
@@ -27,6 +58,5 @@ V16 research round 2/2: ['database management system advantages file system data
 V16 research round 1/2: ['database management system advantages file system']
 V16 failure: Generation: RuntimeError
 V16 failure: planning: DailyQuotaError (HTTP 429): daily quota exhausted
-Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 V16 evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 V16 research round 1/2: ['database management system advantages file system']

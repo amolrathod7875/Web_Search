@@ -1,9 +1,10 @@
 """DDGS search with ranked-list provenance and reciprocal rank fusion."""
 import asyncio
 import os
+from collections import Counter
 from ddgs import DDGS
 from fusion import fuse_results, url_key, query_key
-from web_urls import clean_url, is_search_wrapper
+from web_urls import result_url
 
 
 async def search_web(query, max_results=5, timelimit=None):
@@ -12,21 +13,21 @@ async def search_web(query, max_results=5, timelimit=None):
     if max_results <= 0:
         return []
     primary = os.getenv('DDGS_BACKEND', 'auto').strip() or 'auto'
-    fallback = os.getenv('DDGS_FALLBACK_BACKENDS', 'google,bing,brave')
-    backends = list(dict.fromkeys([primary, *(x.strip() for x in fallback.split(',') if x.strip())]))[:4]
+    fallback = os.getenv('DDGS_FALLBACK_BACKENDS', 'mojeek,yahoo,brave,bing,duckduckgo')
+    backends = list(dict.fromkeys([primary, *(x.strip() for x in fallback.split(',') if x.strip())]))[:6]
     sources, seen = [], set()
     for backend in backends:
-        rejected = 0
+        rejected = Counter()
         try:
             rows = await asyncio.to_thread(lambda: DDGS(timeout=20).text(
-                query, max_results=max_results, backend=backend,
+                query, max_results=min(max_results * 2, 20) if max_results <= 20 else max_results, backend=backend,
                 **({'timelimit':timelimit} if timelimit else {})))
             for row in rows:
                 try:
-                    url = clean_url(row['href'])
+                    url = result_url(row)
                     key = url_key(url)
-                except (KeyError, TypeError, ValueError):
-                    rejected += 1
+                except (KeyError, TypeError, ValueError) as exc:
+                    rejected[str(exc)] += 1
                     continue
                 if key in seen:
                     continue
@@ -35,8 +36,10 @@ async def search_web(query, max_results=5, timelimit=None):
                                 'snippet':row.get('body') or '', 'search_backend':backend})
                 if len(sources) >= max_results:
                     break
-            print(f'DDGS backend {backend}: {len(sources)} usable unique URLs accumulated; {rejected} invalid/redirect results skipped')
-            if len(sources) >= max_results or (sources and not rejected):
+            print(f'DDGS backend {backend}: {len(sources)} usable unique URLs accumulated; {sum(rejected.values())} invalid/redirect results skipped')
+            if rejected:
+                print('  Rejections:', '; '.join(f'{reason}: {n}' for reason,n in rejected.items()))
+            if len(sources) >= max_results:
                 return sources
         except Exception as exc:
             print(f'DDGS backend {backend} failed: {type(exc).__name__}')
