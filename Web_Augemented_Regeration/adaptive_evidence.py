@@ -65,7 +65,7 @@ def evidence_view(sources):
             for s in sources]
 
 
-def select_compact(question, objectives, sources, mode, *, previous=(), required=(), scorer=None):
+def select_compact(question, objectives, sources, mode, *, previous=(), required=(), scorer=None, rank_cache=None):
     """Choose complete small passages against the final prompt budget, not before it."""
     limit = min(int(os.getenv('WEB_V16_EVIDENCE_TOKENS','2000')),
                 int(os.getenv('WEB_EVIDENCE_TOKEN_BUDGET','2200')))
@@ -94,7 +94,8 @@ def select_compact(question, objectives, sources, mode, *, previous=(), required
     relevance=[max(row[i] for row in scaled) for i in range(len(candidates))]
     backend='bm25'; reranked=set()
     policy=os.getenv('WEB_V16_RERANK','adaptive').lower()
-    use_bge=(policy=='always' or (policy=='adaptive' and mode=='deep')) and os.getenv('WEB_RERANKER','bge').lower()!='off'
+    device=os.getenv('WEB_RERANKER_DEVICE','cpu').lower()
+    use_bge=(policy=='always' or (policy=='adaptive' and mode=='deep' and device.startswith('cuda'))) and os.getenv('WEB_RERANKER','bge').lower()!='off'
     if use_bge or scorer is not None:
         pool=[]
         # Reserve one candidate per facet, then fill the single-question BGE shortlist.
@@ -105,7 +106,12 @@ def select_compact(question, objectives, sources, mode, *, previous=(), required
             if len(pool)>=12: break
             if i not in pool: pool.append(i)
         try:
-            scores=validate_scores((scorer or score_pairs)([(question,candidates[i]['text']) for i in pool]),len(pool))
+            pairs=[(question,candidates[i]['text']) for i in pool]
+            cache=rank_cache if rank_cache is not None else {}
+            fresh=[pair for pair in pairs if pair not in cache]
+            if fresh:
+                cache.update(zip(fresh,validate_scores((scorer or score_pairs)(fresh),len(fresh))))
+            scores=[cache[pair] for pair in pairs]
             for i,score in zip(pool,scores): relevance[i]=.6*relevance[i]+.4*score
             backend='bge' if scorer is None else 'custom'
             reranked=set(pool)

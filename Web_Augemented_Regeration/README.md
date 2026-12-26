@@ -95,3 +95,13 @@ WEB_PROVIDER_DEBUG=1
 For a separate controlled comparison only, `WEB_GENERATOR_PROVIDER=cohere` sends drafting to Cohere and retains Groq verification. Use one authorized key per provider in this application. No account rotation or quota pooling is implemented. Review provider limits and usage. The verifier still depends on Groq availability.
 
 Offline test: `python -m unittest -v test_v16`. Live tests: start a clean session with `/auto`, then ask `/web explain me AI` and `/web explain me RAG`; use `/quick` for a narrow factual question. Save logs, inspect the sources and independently judge answer quality. A PASS label is not independent accuracy evidence. Frontend work is deferred pending live evaluation.
+
+## Depth, intent and CPU latency update
+
+- For `explain ...` requests, the generator targets 4/6/7 supported units in Quick/Smart/Deep respectively, with minimum floors of 3/4/5. These are coverage heuristics, not proof of correctness; unsupported content is still rejected. Smart/Deep have a modestly larger generation allowance. Narrow requests are not subject to these broad-explanation floors.
+- Keep the original user request separate from the resolved topic. Explicit `Radis Cache` is normalized to `Redis Cache`; a cited, immediately preceding matching explanation can disambiguate `Radis` follow-ups. A standalone RADIS query is not globally rewritten. The model can propose close spelling corrections, so intent quality still needs live testing. The audit is instructed to reject unrelated entities even if their facts are individually true.
+- `WEB_V16_RERANK=adaptive` defaults to BM25 on CPU, including Deep. On CUDA, Deep may use BGE. `WEB_V16_RERANK=always` explicitly enables BGE (subject to `WEB_RERANKER`); `off` disables it. Reuse exact pair scores during a single research request. Stop further research when a later round yields no new usable pages.
+- `/deep QUESTION`, `/smart QUESTION`, `/quick QUESTION`, and `/auto QUESTION` are now valid one-query mode overrides; the standalone commands still set the session mode.
+- Existing Groq/Cohere routing is unchanged. Separate keys in the same Groq organization do not increase the organization quota. Do not rotate keys to circumvent limits. Check the official provider limits page for your authorized quota.
+
+Test: `python -m unittest -v test_v16.py`. Mocked regression tests are not a live accuracy or latency benchmark. No new dependency or frontend change.

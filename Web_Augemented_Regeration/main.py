@@ -13,6 +13,7 @@ Commands:
   /quick          Limit web research to one round; no local repair
   /smart          Limit web research to two rounds
   /deep           Limit web research to three rounds
+  /deep QUESTION  Run one query in Deep mode (also /quick, /smart, /auto)
   /web QUESTION   Force research (also the default for ordinary questions)
   /chat QUESTION  Force direct conversation (no web search)
   /clear          Clear this session's conversation memory
@@ -88,7 +89,10 @@ async def main():
         if text=='/help': print(HELP); continue
         if text=='/clear': memory.clear(); print('Memory cleared.'); continue
         command,_,rest=text.partition(' ')
-        if command in ('/web','/chat'):
+        query_mode=mode
+        if command in ('/auto','/quick','/smart','/deep') and rest.strip():
+            query_mode=command[1:]; text=rest.strip(); command='/web'
+        elif command in ('/web','/chat'):
             if not rest.strip(): print(f'Usage: {command} QUESTION'); continue
             text=rest.strip()
         elif text.startswith('/'):
@@ -100,7 +104,7 @@ async def main():
                 answer=await stream_chat(text,memory.get_history(),on_token=lambda t:print(t,end='',flush=True)); print()
                 memory.add_turn(text,answer); continue
             print('Route: web (no direct-answer fallback)')
-            result=await run_adaptive(text,mode=mode,history=memory.get_history())
+            result=await run_adaptive(text,mode=query_mode,history=memory.get_history())
             print('\nAI:\n'+result['answer'])
             if result['verified']:
                 cited=get_cited_sources(result['answer'],result['evidence'])

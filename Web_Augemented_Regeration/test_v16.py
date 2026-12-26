@@ -39,7 +39,7 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
             self.e.select_compact('database constraints',[],[PAGE],'smart'); score.assert_not_called()
     def test_deep_caps_bge(self):
         page={**PAGE,'content':(PAGE['content']+'\n\n')*50}
-        with patch.object(self.e,'score_pairs',side_effect=lambda pairs:[.8]*len(pairs)) as score:
+        with patch.dict(os.environ,{'WEB_RERANKER_DEVICE':'cuda'}), patch.object(self.e,'score_pairs',side_effect=lambda pairs:[.8]*len(pairs)) as score:
             self.e.select_compact('database constraints',[],[page],'deep')
             self.assertLessEqual(len(score.call_args.args[0]),12)
     def test_deterministic_citations(self):
@@ -329,10 +329,53 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['answer'].count('[1]'),3)
 
     def test_depth_guard_respects_narrow_requests(self):
-        self.assertEqual(self.a.minimum_units('explain me AI','deep'),4)
+        self.assertEqual(self.a.minimum_units('explain me AI','deep'),5)
         self.assertEqual(self.a.minimum_units('explain me AI in one sentence','deep'),1)
         self.assertEqual(self.a.minimum_units('explain why RAG reduces hallucination','smart'),1)
         self.assertIsNone(self.a.educational_topic('explain my password'))
+
+    async def test_redis_cache_typo_with_explicit_context(self):
+        self.a.ask=AsyncMock(return_value={'query':'Explain Redis Cache','mode':'smart','objectives':['cache'],'queries':['Redis cache'],'clarification':''})
+        plan=await self.a.plan_request('explain me Radis Cache',mode='auto')
+        self.assertEqual(plan['query'],'Explain Redis Cache')
+        self.assertTrue(all('Redis' in q and 'Radis' not in q for q in plan['queries']))
+
+    async def test_redis_followup_uses_cited_context(self):
+        history=[{'role':'user','content':'explain me Radis Cache'}, {'role':'assistant','content':'Redis is an in-memory key-value store. [1]'}]
+        self.a.ask=AsyncMock(return_value={'query':'explain me Radis','mode':'deep','objectives':['RADIS spectroscopy'],'queries':['RADIS spectroscopy'],'clarification':''})
+        plan=await self.a.plan_request('explain me Radis',history=history,mode='deep')
+        self.assertEqual(plan['query'],'Explain Redis')
+        self.assertTrue(all('Redis' in q and 'spectroscopy' not in q for q in plan['queries']))
+        self.assertTrue(all('Redis' in o for o in plan['objectives']))
+
+    def test_standalone_radis_not_globally_rewritten(self):
+        self.assertEqual(self.a.contextual_topic('RADIS',[]),'RADIS')
+        self.assertEqual(self.a.contextual_topic('RADIS spectroscopy',[]),'RADIS spectroscopy')
+
+    def test_cpu_deep_adaptive_skips_bge(self):
+        with patch.dict(os.environ,{'WEB_RERANKER_DEVICE':'cpu'}), patch.object(self.e,'score_pairs') as score:
+            _,backend=self.e.select_compact('database constraints',[],[PAGE],'deep')
+            self.assertEqual(backend,'bm25');score.assert_not_called()
+
+    def test_reranker_cache_reuses_exact_pairs(self):
+        cache={}
+        scorer=Mock(side_effect=lambda pairs:[.8]*len(pairs))
+        for _ in range(2):
+            self.e.select_compact('database constraints',[],[PAGE],'deep',scorer=scorer,rank_cache=cache)
+        scorer.assert_called_once()
+
+    async def test_no_new_pages_stops_repeated_ranking(self):
+        partial={**REVIEW,'complete':False,'missing':['security']}
+        self.mocks([{**PLAN,'mode':'deep'},DRAFT,partial,DRAFT,partial],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25')])
+        result=await self.a.run_agent('DBMS advantages',mode='deep')
+        self.assertEqual(result['verdict'],'PARTIAL')
+        self.assertEqual(self.a.select_compact.call_count,2)
+        self.assertEqual(result['rounds'],2)
+
+    def test_smart_depth_target(self):
+        self.assertEqual(self.a.minimum_units('explain me Redis','smart'),4)
+        self.assertEqual(self.a.target_units('explain me Redis','smart'),6)
+        self.assertEqual(self.a.target_units('explain me Redis','deep'),7)
 
 
 class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
