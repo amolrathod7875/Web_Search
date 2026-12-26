@@ -2,9 +2,60 @@
 import os
 import re
 from collections import Counter
-from evidence import tokenize, split_passages, bm25_matrix
+from evidence import tokenize, bm25_matrix
 from reranker import score_pairs, validate_scores
 from token_budget import count, packed
+
+
+def context_passages(text, target_words=60, max_words=90, overlap=22):
+    """Contiguous, stable windows; prefer sentence/paragraph ends and retain lead-ins.
+
+    No generated heading prefixes or synthetic evidence. The overlap is in words;
+    short section headings and colon-ended introductions prefer following content.
+    Long unbroken paragraphs have a hard word cap.
+    """
+    if not 0 < overlap < target_words <= max_words:
+        raise ValueError('Invalid context window sizes')
+    words=list(re.finditer(r'\S+', text)); n=len(words)
+    if not n: return []
+    strengths={}; leads=set()
+    for i in range(1,n):
+        gap=text[words[i-1].end():words[i].start()]
+        prev=words[i-1].group()
+        if '\n' in gap:
+            line=text[text.rfind('\n',0,words[i-1].start())+1:words[i-1].end()].strip()
+            if prev.endswith(':') or re.match(r'^#{1,6}\s',line):
+                # Avoid ending on a heading or lead-in; next window can start at it.
+                start_line=text.rfind('\n',0,words[i-1].start())+1
+                j=i-1
+                while j>0 and words[j-1].start()>=start_line: j-=1
+                leads.add(j)
+                continue
+            strengths[i]=3 if '\n\n' in gap else 2
+        elif re.search(r'[.!?]["\')\]]?$',prev):
+            strengths[i]=1
+    out=[]; start=0
+    while start<n:
+        hard=min(n,start+max_words)
+        if hard==n: end=n
+        else:
+            lo=min(hard,start+max(20,target_words-18))
+            hi=min(hard,start+target_words+18)
+            choices=[i for i in range(lo,hi+1) if i in strengths]
+            end=max(choices,key=lambda i:(strengths[i]*7-abs(i-start-target_words),i)) if choices else min(hard,start+target_words)
+            # If a heading/lead-in is near the tail, prefer a full following sentence.
+            near=[j for j in leads if end-12<=j<end]
+            if near:
+                after=[i for i in range(end+1,hard+1) if i in strengths and i-max(near)>=18]
+                end=after[0] if after else hard
+        out.append(text[words[start].start():words[end-1].end()])
+        if end==n: break
+        ideal=max(start+1,end-overlap)
+        lead_options=[j for j in leads if max(start+1,ideal-12)<=j<=end-5]
+        boundaries=[i for i in range(max(start+1,ideal-10),min(end,ideal+10)+1) if i in strengths]
+        next_start=(max(lead_options) if lead_options else min(boundaries,key=lambda i:(abs(i-ideal),-strengths[i])) if boundaries else ideal)
+        start=max(start+1,min(end,next_start))
+    return out
 
 
 def evidence_view(sources):
@@ -14,14 +65,14 @@ def evidence_view(sources):
             for s in sources]
 
 
-def select_compact(question, objectives, sources, mode, *, previous=(), scorer=None):
+def select_compact(question, objectives, sources, mode, *, previous=(), required=(), scorer=None):
     """Choose complete small passages against the final prompt budget, not before it."""
     limit = min(int(os.getenv('WEB_V16_EVIDENCE_TOKENS','2000')),
                 int(os.getenv('WEB_EVIDENCE_TOKEN_BUDGET','2200')))
     if limit < 256: raise ValueError('Evidence budget too small')
     candidates=[]; seen=set()
     for s in sources:
-        for j,text in enumerate(split_passages(s['content'], max_words=60, overlap=10),1):
+        for j,text in enumerate(context_passages(s['content']),1):
             tokens=tokenize(text)
             key=' '.join(text.casefold().split())
             if len(tokens)<8 or key in seen: continue
@@ -32,6 +83,14 @@ def select_compact(question, objectives, sources, mode, *, previous=(), scorer=N
     lex=bm25_matrix(candidates,qs)
     # Per-objective normalization makes distinct facets comparable.
     scaled=[[x/m if m>0 else 0 for x in row] for row,m in ((r,max(r)) for r in lex)]
+    # Facet coverage is not the same as a high relative BM25 score: a
+    # single shared term should not reserve the only evidence for a facet.
+    termsets=[set(c['tokens']) for c in candidates]
+    facet_terms=[set(tokenize(q)) for q in qs]
+    for j, terms in enumerate(facet_terms):
+        if terms:
+            for i, words in enumerate(termsets):
+                scaled[j][i] *= .35 + .65*len(words & terms)/len(terms)
     relevance=[max(row[i] for row in scaled) for i in range(len(candidates))]
     backend='bm25'; reranked=set()
     policy=os.getenv('WEB_V16_RERANK','adaptive').lower()
@@ -60,11 +119,19 @@ def select_compact(question, objectives, sources, mode, *, previous=(), scorer=N
         for row in grouped.values():
             row['content']='\n\n---\n\n'.join(p['text'] for p in row['passages']); row['passage_count']=len(row['passages']); row['evidence_backend']=backend
         return list(grouped.values())
-    def add(i):
+    def add(i, *, budget=limit, pinned=False):
         c=candidates[i]; sid=c['source']['id']
-        if c['id'] in chosen_ids or counts[sid]>=4 or relevance[i]<=0: return False
-        if count(packed(evidence_view(materialize([*chosen,i]))))>limit: return False
+        if len(chosen)>=12 or c['id'] in chosen_ids or counts[sid]>=4 or (relevance[i]<=0 and not pinned): return False
+        if count(packed(evidence_view(materialize([*chosen,i]))))>budget: return False
         chosen.append(i); chosen_ids.add(c['id']); counts[sid]+=1; return True
+    # Keep prior supported references only if they are exact original passages.
+    # Cap pins so the recovery still has room for missing information.
+    previous_text={p['id']:p['text'] for row in previous for p in row['passages']}
+    by_id={c['id']:i for i,c in enumerate(candidates)}
+    for pid in dict.fromkeys(required):
+        i=by_id.get(pid)
+        if i is not None and previous_text.get(pid)==candidates[i]['text']:
+            add(i,budget=int(limit*.55),pinned=True)
     # Reserve evidence for each actual objective before broad relevance fills the budget.
     for row in scaled[1:] or scaled[:1]:
         if any(row[i]>=.85 for i in chosen): continue
@@ -72,8 +139,8 @@ def select_compact(question, objectives, sources, mode, *, previous=(), scorer=N
             if row[i]<=0: break
             if add(i): break
     def priority(i):
-        words=set(candidates[i]['tokens'])
-        redundancy=max((len(words & set(candidates[j]['tokens']))/max(1,len(words | set(candidates[j]['tokens']))) for j in chosen),default=0)
+        words=termsets[i]
+        redundancy=max((len(words & termsets[j])/max(1,len(words | termsets[j])) for j in chosen),default=0)
         return relevance[i]-.45*redundancy-.12*counts[candidates[i]['source']['id']]+(.08 if candidates[i]['id'] not in old_ids else 0)
     while len(chosen)<12:
         if not any(add(i) for i in sorted(range(len(candidates)),key=lambda i:(i not in reranked if reranked else False,-priority(i),i))): break

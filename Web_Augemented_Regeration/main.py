@@ -109,6 +109,9 @@ async def main():
                 memory.add_turn(text,result['answer'],cited)
             elif result['verdict']=='CLARIFY': memory.add_turn(text,result['answer'])
             for issue in result['issues']: print('Issue:',issue)
+            if result.get('recovery_error'): print('Recovery diagnostic:',result['recovery_error'])
+            for audit in result.get('attempt_history',[]):
+                print(f"Review {audit['round']}.{audit['attempt']}: {audit['accepted_units']}/{audit['draft_units']} units accepted")
             print('Verification:',result['verdict'],'| Logical LLM calls:',result['logical_llm_calls'],'| Rounds:',result['rounds'],'| Reranker:',result['evidence_backend'])
             for stage,seconds in result['timings'].items(): print(f'{stage:20}: {seconds:.2f}s')
         except Exception as exc: print('Request failed:',error_label(exc))

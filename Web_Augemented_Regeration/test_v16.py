@@ -117,4 +117,86 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
             out=await self.a.run_agent('DBMS advantages')
         self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],0); self.a.multi_query_search.assert_not_awaited()
 
+    def test_context_windows_keep_lead_and_workflow(self):
+        lead='RAG systems follow a five-stage process:'
+        body='1. Retrieve relevant documents.\n2. Rank the retrieved evidence.\n3. Add evidence to the prompt.\n4. Generate the answer.\n5. Return cited results.'
+        text=('Background information about retrieval and language models. '*8)+'\n\n## Workflow\n'+lead+'\n'+body+'\n\n'+('Additional information about practical deployments. '*20)
+        chunks=self.e.context_passages(text)
+        self.assertTrue(any(lead in c and body in c for c in chunks))
+        self.assertTrue(all(c in text and len(c.split())<=90 for c in chunks))
+        self.assertEqual(chunks,self.e.context_passages(text))
+
+    def test_context_windows_cover_long_paragraph(self):
+        text=' '.join('word'+str(i) for i in range(500))
+        chunks=self.e.context_passages(text)
+        self.assertTrue(all(c in text and len(c.split())<=90 for c in chunks))
+        self.assertEqual(set(text.split()),{w for c in chunks for w in c.split()})
+
+    def test_pin_exact_prior_passage_with_budget(self):
+        previous=[{**PAGE,'passages':[{'id':'1:1','text':PAGE['content']}]}]
+        other={**PAGE,'id':2,'url':'https://example.org/security','content':'Security controls allow database administrators to restrict access to sensitive customer records.'}
+        with patch.object(self.e,'count',side_effect=len):
+            evidence,_=self.e.select_compact('security',['security controls'],[PAGE,other],'smart',previous=previous,required=['1:1'])
+        self.assertIn('1:1',self.a.index_evidence(evidence)); self.assertIn('2:1',self.a.index_evidence(evidence))
+        self.assertLessEqual(len(self.e.packed(self.e.evidence_view(evidence))),1400)
+
+    def test_audit_explicit_citation_repair(self):
+        ev=[*EVIDENCE,{**PAGE,'id':2,'url':'https://example.org/integrity','passages':[{'id':'2:1','text':'Database constraints enforce data integrity and valid references.'}]}]
+        units,_=self.a.validate_draft(DRAFT,ev)
+        review={**REVIEW,'units':[{'id':1,'ok':True,'refs':['2:1'],'quotes':[{'id':'2:1','quote':'Database constraints enforce data integrity and valid references.'}]}]}
+        accepted,complete,_=self.a.validate_review(review,units,ev)
+        self.assertTrue(complete); self.assertEqual(self.a.render(accepted,ev),'Database constraints enforce data integrity. [2]')
+        review['units'][0]['refs']=['9:1']
+        self.assertFalse(self.a.validate_review(review,units,ev)[0])
+
+    def test_audit_cannot_silently_change_citation(self):
+        ev=[*EVIDENCE,{**PAGE,'id':2,'url':'https://example.org/integrity','passages':[{'id':'2:1','text':PAGE['content']}]}]
+        units,_=self.a.validate_draft(DRAFT,ev)
+        review={**REVIEW,'units':[{'id':1,'ok':True,'quotes':[{'id':'2:1','quote':'Database constraints enforce data integrity and valid references.'}]}]}
+        self.assertFalse(self.a.validate_review(review,units,ev)[0])
+
+    def test_carry_only_same_exact_passage(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        changed=[{**PAGE,'passages':[{'id':'1:1','text':'A different passage with the same identifier.'}]}]
+        self.assertFalse(self.a.carry_reviewed(units,EVIDENCE,changed,[]))
+        self.assertEqual(self.a.carry_reviewed(units,EVIDENCE,EVIDENCE,[]),units)
+
+    async def test_repair_adds_points_and_reaudits_prior(self):
+        plan={**PLAN,'mode':'quick'}
+        partial={**REVIEW,'complete':False,'missing':['security']}
+        draft2={'units':[{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}],'missing':[]}
+        review2={**REVIEW,'units':[REVIEW['units'][0],{'id':2,'ok':True,'quotes':[{'id':'1:1','quote':'Security mechanisms restrict access to authorized users.'}]}]}
+        self.mocks([plan,DRAFT,partial,draft2,review2],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25')])
+        out=await self.a.run_agent('DBMS advantages',mode='auto')
+        self.assertEqual(out['verdict'],'PASS'); self.assertIn('data integrity',out['answer']); self.assertIn('Security mechanisms',out['answer'])
+        self.assertEqual(out['logical_llm_calls'],5); self.assertEqual(out['attempt_history'][-1]['accepted_units'],2)
+        self.assertEqual(self.a.select_compact.call_args_list[-1].kwargs['required'],['1:1'])
+        self.assertEqual(len(self.a.ask.call_args_list[-1].args[1]['units']),2)
+
+    async def test_latest_review_rejection_overrides_old_snapshot(self):
+        plan={**PLAN,'mode':'quick'}
+        partial={**REVIEW,'complete':False,'missing':['old gap']}
+        reject={'units':[{'id':1,'ok':False,'quotes':[],'reason':'Contradicted by selected evidence'}],'complete':False,'missing':[]}
+        self.mocks([plan,DRAFT,partial,DRAFT,reject],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25')])
+        out=await self.a.run_agent('DBMS advantages',mode='auto')
+        self.assertFalse(out['verified']); self.assertNotIn('old gap',out['issues']); self.assertIn('Contradicted by selected evidence',out['issues'])
+
+    async def test_snapshot_diagnostics_match_returned_answer(self):
+        plan={**PLAN,'mode':'quick'}; partial={**REVIEW,'complete':False,'missing':['security']}
+        self.mocks([plan,DRAFT,partial,RuntimeError('repair failed')],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25')])
+        out=await self.a.run_agent('DBMS advantages',mode='auto')
+        self.assertEqual(out['issues'],['security']); self.assertIn('Generation',out['recovery_error']); self.assertTrue(out['verified'])
+
+
+    async def test_new_pages_disable_unaudited_old_fallback(self):
+        partial={**REVIEW,'complete':False,'missing':['security']}
+        other={**PAGE,'id':2,'url':'https://example.org/new','content':'Additional sources contain other information about database systems.'}
+        other_ev=[{**other,'passages':[{'id':'2:1','text':other['content']}]}]
+        self.mocks([PLAN,DRAFT,partial,DRAFT,partial,RuntimeError('new evidence review unavailable')],
+                   evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25'),(other_ev,'bm25')])
+        self.a.multi_query_search.side_effect=[[{'url':PAGE['url'],'title':PAGE['title']}],[{'url':other['url'],'title':other['title']}]]
+        self.a.crawl_web.side_effect=[[PAGE],[other]]
+        result=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(result['rounds'],2); self.assertFalse(result['verified']); self.assertEqual(result['evidence'],[])
+
 if __name__=='__main__': unittest.main()

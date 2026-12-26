@@ -84,4 +84,18 @@ class EvaluationTests(unittest.IsolatedAsyncioTestCase):
                 w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(data)
             with self.assertRaises(ValueError): read_scores(review,rows)
 
+    async def test_adaptive_uses_current_planner_without_legacy_router(self):
+        case=self.cases[-1]; router=AsyncMock(side_effect=AssertionError('Legacy router must not run'))
+        self.agent.return_value.update(research_plan={'query':'Resolved standalone question'},logical_llm_calls=3)
+        r=await evaluate_case(case,2,1,self.agent,router,engine='adaptive')
+        self.agent.assert_awaited_once_with(case['question'],max_rounds=2,mode='smart',history=case['history'])
+        router.assert_not_awaited(); self.assertEqual(r['resolved_query'],'Resolved standalone question')
+        self.assertEqual(r['logical_llm_calls'],3)
+
+    async def test_adaptive_clarification(self):
+        case=next(c for c in self.cases if c['expected_route']=='clarify')
+        self.agent.return_value.update(verdict='CLARIFY',verified=False,answer='Which one?',evidence=[])
+        r=await evaluate_case(case,1,1,self.agent,None,engine='adaptive')
+        self.assertEqual((r['status'],r['actual_route']),('CLARIFY','clarify'))
+
 if __name__=='__main__': unittest.main()

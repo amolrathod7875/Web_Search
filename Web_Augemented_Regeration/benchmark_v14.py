@@ -44,10 +44,14 @@ def fingerprint(root=ROOT):
     # Allowlist configuration only; never record API keys, .env contents, or full environment.
     defaults = {'GROQ_MODEL':'openai/gpt-oss-120b', 'WEB_VERIFIER_MODEL':'',
                 'WEB_RERANKER':'bge', 'WEB_RERANKER_DEVICE':'cpu',
-                'WEB_RERANKER_MODEL':'BAAI/bge-reranker-v2-m3', 'DDGS_BACKEND':'auto'}
+                'WEB_RERANKER_MODEL':'BAAI/bge-reranker-v2-m3', 'DDGS_BACKEND':'auto',
+                'DDGS_FALLBACK_BACKENDS':'', 'DDGS_REGION':'', 'DDGS_TIMEOUT':'', 'DDGS_MAX_BACKENDS':'',
+                'WEB_V16_RERANK':'adaptive', 'WEB_V16_EVIDENCE_TOKENS':'2000',
+                'WEB_EVIDENCE_TOKEN_BUDGET':'2200', 'WEB_REQUEST_TOKEN_BUDGET':'7000',
+                'WEB_MAX_COMPLETION_TOKENS':'2400', 'WEB_RATE_LIMIT_RETRIES':'2'}
     settings = {k:os.getenv(k,v) for k,v in defaults.items()}
     packages = {}
-    for pkg in ('ddgs','crawl4ai','groq','python-dotenv','FlagEmbedding','torch','transformers'):
+    for pkg in ('ddgs','crawl4ai','groq','python-dotenv','FlagEmbedding','torch','transformers','tiktoken'):
         try: packages[pkg] = importlib.metadata.version(pkg)
         except importlib.metadata.PackageNotFoundError: packages[pkg] = None
     paths = sorted(p for p in Path(root).glob('*.py') if not p.name.startswith('test_'))
@@ -61,12 +65,16 @@ async def run(args):
     if args.timeout <= 0 or args.pause < 0:
         raise ValueError('Invalid timeout or pause')
     # Import first so the application's load_dotenv() has already executed.
-    from agent import run_agent
-    from router import route_message
+    if args.engine=='adaptive':
+        from adaptive import run_agent
+        route_message=None
+    else:
+        from agent import run_agent
+        from router import route_message
     manifest = dict(type='manifest', kind='engine', version=args.version,
                     dataset_sha256=digest, selected_ids=[c['id'] for c in cases],
                     rounds=args.rounds, timeout=args.timeout, pause=args.pause,
-                    experiment=args.experiment, fingerprint=fingerprint())
+                    experiment=args.experiment, engine=args.engine, fingerprint=fingerprint())
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -83,7 +91,7 @@ async def run(args):
     for case in cases:
         if case['id'] in done: continue
         print(f"\n{case['id']}: {case['question']}",flush=True)
-        row = await ev.evaluate_case(case,args.rounds,args.timeout,run_agent,route_message)
+        row = await ev.evaluate_case(case,args.rounds,args.timeout,run_agent,route_message,engine=args.engine)
         ev.append_json(output,row)
         print(f"{row['status']} | {row['elapsed_seconds']}s | saved",flush=True)
         if args.pause: await asyncio.sleep(args.pause)
@@ -192,7 +200,7 @@ def compare_runs(ma,ra,mb,rb,sa=None,sb=None):
             if a[i][k]!=b[i][k]: raise ValueError(f'Case mismatch: {i} {k}')
     warnings=['Live search varies over time; this is not a fixed-evidence causal ablation.',
               'Scores are conditional on the reviewed pairs. Review failures too; do not drop them.']
-    for key in ('rounds','timeout','pause','fingerprint'):
+    for key in ('engine','rounds','timeout','pause','fingerprint'):
         if ma.get(key)!=mb.get(key): warnings.append(f'Different {key}; interpret as a configuration/release comparison.')
     if not ma.get('fingerprint') or not mb.get('fingerprint'):
         warnings.append('At least one run lacks a code/configuration fingerprint.')
@@ -243,7 +251,7 @@ def compare(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='command',required=True)
     r=sub.add_parser('run'); r.add_argument('--version',required=True); r.add_argument('--experiment',default='baseline')
-    r.add_argument('--rounds',type=int,choices=[1,2,3],default=2); r.add_argument('--timeout',type=float,default=300); r.add_argument('--pause',type=float,default=2)
+    r.add_argument('--rounds',type=int,choices=[1,2,3],default=2); r.add_argument('--timeout',type=float,default=300); r.add_argument('--pause',type=float,default=2); r.add_argument('--engine',choices=['legacy','adaptive'],default='legacy')
     t=sub.add_parser('external-template'); t.add_argument('--system',required=True)
     for s in (r,t):
         s.add_argument('--dataset',default=str(HOLDOUT)); s.add_argument('--limit',type=int); s.add_argument('--category'); s.add_argument('--output',required=True)

@@ -66,14 +66,24 @@ def citation_integrity(answer, evidence):
             'cited_urls': [source_map[i]['url'] for i in sorted(ids) if i in source_map]}
 
 
-async def evaluate_case(case, rounds, timeout, agent=None, router=None):
+async def evaluate_case(case, rounds, timeout, agent=None, router=None, *, engine="legacy"):
+    if engine not in ("legacy","adaptive"): raise ValueError("Unknown engine")
     start = time.perf_counter()
     row = {**case, 'retrieved_at': now(), 'status': 'ERROR', 'answer': '', 'actual_route': None,
            'resolved_query': case['question'], 'verified': False, 'evidence': [], 'issues': [],
            'rounds': 0, 'queries': [], 'timings': {}, 'websites_found': 0, 'websites_crawled': 0}
 
     async def execute():
-        if case['use_router']:
+        if engine=='adaptive':
+            # Benchmark the actual web-first planner, not the old router + agent.
+            row['actual_route']='web'
+            result=await agent(case['question'],max_rounds=rounds,
+                               mode={1:'quick',2:'smart',3:'deep'}[rounds],
+                               history=case['history'] if case['use_router'] else ())
+            if result['verdict']=='CLARIFY': row['actual_route']='clarify'
+            plan=result.get('research_plan') or {}
+            row['resolved_query']=plan.get('query',case['question'])
+        elif case['use_router']:
             decision = await router(case['question'], case['history'], None)
             row['actual_route'] = decision['route']
             if decision['route'] == 'clarify':
@@ -85,13 +95,14 @@ async def evaluate_case(case, rounds, timeout, agent=None, router=None):
             row['resolved_query'] = decision['query']
         else:
             row['actual_route'] = 'web'  # forced benchmark route, not evaluated routing accuracy
-        result = await agent(row['resolved_query'], max_rounds=rounds)
+        if engine=='legacy':
+            result = await agent(row['resolved_query'], max_rounds=rounds)
         for key in ('answer','verified','evidence','issues','rounds','queries','timings','websites_found','websites_crawled'):
             if key in result:
                 row[key] = result[key]
         row['status'] = result['verdict']
         row['claim_audit'] = result.get('claim_audit')
-        for key in ('research_objectives', 'coverage', 'coverage_history'):
+        for key in ('research_objectives', 'coverage', 'coverage_history', 'logical_llm_calls', 'attempt_history', 'recovery_error'):
             row[key] = result.get(key)
 
     try:
@@ -113,12 +124,16 @@ async def run(args):
         cases = cases[:args.limit]
     if not cases:
         raise ValueError('No selected questions')
-    from agent import run_agent
-    from router import route_message
+    if args.engine=='adaptive':
+        from adaptive import run_agent
+        route_message=None
+    else:
+        from agent import run_agent
+        from router import route_message
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     config = dict(type='manifest', version=args.version, dataset_sha256=digest, rounds=args.rounds,
-                  timeout=args.timeout, selected_ids=[c['id'] for c in cases])
+                  timeout=args.timeout, engine=args.engine, selected_ids=[c['id'] for c in cases])
     if output.exists():
         manifest, previous = read_run(output)
         if any(manifest.get(k) != v for k,v in config.items()):
@@ -133,7 +148,7 @@ async def run(args):
         if case['id'] in done:
             continue
         print(f"\n[{i}/{len(cases)}] {case['id']}: {case['question']}", flush=True)
-        row = await evaluate_case(case, args.rounds, args.timeout, run_agent, route_message)
+        row = await evaluate_case(case, args.rounds, args.timeout, run_agent, route_message, engine=args.engine)
         append_json(output, row)
         print(f"{row['status']} | {row['elapsed_seconds']:.2f}s | saved", flush=True)
         if args.pause:
@@ -231,7 +246,7 @@ def main():
     r = sub.add_parser('run'); r.add_argument('--dataset',default=str(DATASET)); r.add_argument('--output',required=True)
     r.add_argument('--version',required=True); r.add_argument('--rounds',type=int,choices=[1,2,3],default=2)
     r.add_argument('--timeout',type=float,default=180); r.add_argument('--pause',type=float,default=2)
-    r.add_argument('--limit',type=int); r.add_argument('--category')
+    r.add_argument('--limit',type=int); r.add_argument('--category'); r.add_argument('--engine',choices=['legacy','adaptive'],default='legacy')
     v = sub.add_parser('review'); v.add_argument('--run',required=True); v.add_argument('--output',required=True)
     s = sub.add_parser('report'); s.add_argument('--run',required=True); s.add_argument('--review'); s.add_argument('--output')
     a = p.parse_args()
