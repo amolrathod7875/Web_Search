@@ -14,7 +14,7 @@ REVIEW={'units':[{'id':1,'ok':True,'quotes':[{'id':'1:1','quote':'Database const
 
 class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        modules={'llm':types.SimpleNamespace(client=None,MODEL='openai/gpt-oss-120b',completed_text=lambda x:x),
+        modules={'llm':types.SimpleNamespace(client=None,groq_client_for=lambda task:None,MODEL='openai/gpt-oss-120b',completed_text=lambda x:x),
                  'search':types.SimpleNamespace(multi_query_search=AsyncMock()),
                  'crawl':types.SimpleNamespace(crawl_web=AsyncMock()),
                  'citations':types.SimpleNamespace(extract_citations=lambda x:[])}
@@ -510,5 +510,89 @@ class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.g.urllib.request,'build_opener',return_value=opener):
             plan,i,o=self.g.cohere_request('Return JSON',{},650)
         self.assertEqual((i,o),(321,45))
+
+
+class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
+    """Verify task routing using synthetic credentials and mocked SDK only."""
+    def setUp(self):
+        import token_budget as tb
+        self.tb=tb
+        self.env=patch.dict(os.environ,{
+            'GROQ_API_KEY':'mock-primary-only',
+            'GROQ_API_KEY_01':'mock-verifier-only',
+            'GROQ_MODEL':'openai/gpt-oss-120b',
+            'WEB_PLANNER_PROVIDER':'cohere',
+            'WEB_GENERATOR_PROVIDER':'groq',
+            'WEB_VERIFIER_PROVIDER':'groq',
+            'WEB_PROVIDER_DEBUG':'0',
+            'WEB_TOKEN_DEBUG':'0',
+            'WEB_LLM_FALLBACK':'1',
+            'WEB_REQUEST_TOKEN_BUDGET':'7000',
+            'WEB_MAX_COMPLETION_TOKENS':'2400',
+            'WEB_RATE_LIMIT_RETRIES':'0'},clear=False)
+        self.env.start(); self.addCleanup(self.env.stop)
+        self.clients={}
+        def fake_groq(*,api_key,max_retries):
+            self.assertEqual(max_retries,0)
+            create=AsyncMock(return_value=types.SimpleNamespace(
+                choices=[types.SimpleNamespace(finish_reason='stop',message=types.SimpleNamespace(content='{"result":"ok"}'))],
+                usage=types.SimpleNamespace(prompt_tokens=100,completion_tokens=20)))
+            raw=types.SimpleNamespace(chat=types.SimpleNamespace(completions=types.SimpleNamespace(create=create)))
+            self.clients[api_key]=raw
+            return raw
+        mods={'groq':types.SimpleNamespace(AsyncGroq=fake_groq),
+              'dotenv':types.SimpleNamespace(load_dotenv=lambda:None),
+              'search':types.SimpleNamespace(multi_query_search=AsyncMock()),
+              'crawl':types.SimpleNamespace(crawl_web=AsyncMock()),
+              'citations':types.SimpleNamespace(extract_citations=lambda x:[])}
+        self.stack=patch.dict(sys.modules,mods);self.stack.start();self.addCleanup(self.stack.stop)
+        for name in ('llm','adaptive','claims'):sys.modules.pop(name,None)
+        self.llm=importlib.import_module('llm');self.a=importlib.import_module('adaptive')
+        self.addCleanup(lambda:[sys.modules.pop(n,None) for n in ('llm','adaptive','claims')])
+        self.est=patch.object(tb,'input_estimate',return_value=500);self.est.start();self.addCleanup(self.est.stop)
+        tb._daily_cooldowns.clear();self.addCleanup(tb._daily_cooldowns.clear)
+    def api(self,key):
+        return self.clients[key].chat.completions.create
+    async def test_generation_and_all_verification_calls_use_fixed_keys(self):
+        await self.a.ask(self.a.DRAFT,{},1000)
+        await self.a.ask(self.a.AUDIT,{},1300)
+        await self.a.ask(self.a.AUDIT,{'schema_feedback':'retry'},1500)
+        self.assertEqual(self.api('mock-primary-only').await_count,1)
+        self.assertEqual(self.api('mock-verifier-only').await_count,2)
+        self.assertEqual(self.api('mock-verifier-only').call_args.kwargs['model'],self.llm.MODEL)
+    async def test_cohere_planning_does_not_use_groq(self):
+        with patch('llm_gateway.cohere_request',return_value=(PLAN,100,20)):
+            self.assertEqual(await self.a.ask(self.a.PLAN,{},650),PLAN)
+        self.api('mock-primary-only').assert_not_awaited()
+        self.assertNotIn('mock-verifier-only',self.clients)
+    async def test_groq_planner_fallback_uses_primary_only(self):
+        with patch('llm_gateway.cohere_request',side_effect=self.a.ProviderError('unavailable',retryable=True)):
+            await self.a.ask(self.a.PLAN,{},650)
+        self.api('mock-primary-only').assert_awaited_once()
+        self.assertNotIn('mock-verifier-only',self.clients)
+    async def test_missing_secondary_key_fails_closed(self):
+        with patch.dict(os.environ,{'GROQ_API_KEY_01':''}):
+            with self.assertRaisesRegex(self.a.ProviderError,'GROQ_API_KEY_01 is missing'):
+                await self.a.ask(self.a.AUDIT,{},1300)
+        self.api('mock-primary-only').assert_not_awaited()
+    async def test_identical_key_rejected(self):
+        with patch.dict(os.environ,{'GROQ_API_KEY_01':'mock-primary-only'}):
+            with self.assertRaisesRegex(self.a.ProviderError,'different credential'):
+                await self.a.ask(self.a.AUDIT,{},1300)
+        self.api('mock-primary-only').assert_not_awaited()
+    async def test_verification_rate_limit_never_switches_to_primary(self):
+        class Limited(Exception):
+            status_code=429
+        self.llm.groq_client_for('verification')
+        self.api('mock-verifier-only').side_effect=Limited('tokens per minute')
+        with self.assertRaises(Limited): await self.a.ask(self.a.AUDIT,{},1300)
+        self.api('mock-verifier-only').assert_awaited_once()
+        self.api('mock-primary-only').assert_not_awaited()
+    async def test_shared_daily_cooldown_not_bypassed(self):
+        self.tb._daily_cooldowns[self.llm.MODEL]=self.tb.time.monotonic()+60
+        with self.assertRaises(self.tb.DailyQuotaError): await self.a.ask(self.a.DRAFT,{},1000)
+        with self.assertRaises(self.tb.DailyQuotaError): await self.a.ask(self.a.AUDIT,{},1300)
+        self.api('mock-primary-only').assert_not_awaited()
+        self.api('mock-verifier-only').assert_not_awaited()
 
 if __name__=='__main__': unittest.main()

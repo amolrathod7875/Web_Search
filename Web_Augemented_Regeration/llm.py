@@ -2,13 +2,39 @@
 import os
 import json
 from datetime import date
+from functools import lru_cache
 from groq import AsyncGroq
 from dotenv import load_dotenv
 from token_budget import budget_client
+from llm_gateway import ProviderError
 
 load_dotenv()
 client = budget_client(AsyncGroq(api_key=os.getenv('GROQ_API_KEY'), max_retries=0))
 MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b')
+
+
+@lru_cache(maxsize=1)
+def _verification_client():
+    """Dedicated, fixed credential for the adaptive factual-review task.
+
+    Never switch credentials on a rate limit or other provider failure.
+    The same model-wide budget/cooldown guard is used for both clients.
+    """
+    key = os.getenv('GROQ_API_KEY_01', '').strip()
+    if not key or key in ('your_key', 'your_verification_key'):
+        raise ProviderError('GROQ_API_KEY_01 is missing; configure the authorized verification key.')
+    if key == os.getenv('GROQ_API_KEY', '').strip():
+        raise ProviderError('GROQ_API_KEY_01 must be a different credential from GROQ_API_KEY.')
+    return budget_client(AsyncGroq(api_key=key, max_retries=0))
+
+
+def groq_client_for(task):
+    """Fixed task mapping. Legacy chat and Groq planning use the primary client."""
+    if task == 'verification':
+        return _verification_client()
+    if task in ('planning', 'generation'):
+        return client
+    raise ProviderError('Unknown Groq task.')
 
 SYSTEM_PROMPT = """
 You are an accurate web research assistant. Answer the original question using

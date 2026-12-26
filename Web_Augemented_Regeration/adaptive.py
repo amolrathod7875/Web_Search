@@ -6,7 +6,8 @@ import re
 import time
 from datetime import date
 from collections import defaultdict
-from llm import client, MODEL, completed_text
+from functools import partial
+from llm import groq_client_for, MODEL, completed_text
 from token_budget import daily_quota_message, DailyQuotaError, count, packed
 from diagnostics import error_label, validation_label
 from llm_gateway import route_json, ProviderError
@@ -42,8 +43,12 @@ def unique_queries(queries, limit):
     return out
 
 
-async def _groq_json(prompt,payload,cap):
-    response=await client.chat.completions.create(model=MODEL,
+async def _groq_json(prompt,payload,cap,*,task):
+    task_client=groq_client_for(task)
+    if os.getenv('WEB_PROVIDER_DEBUG','1') == '1':
+        slot='GROQ_API_KEY_01' if task=='verification' else 'GROQ_API_KEY'
+        print(f'Groq credential slot: {task} -> {slot}')
+    response=await task_client.chat.completions.create(model=MODEL,
         messages=[{'role':'system','content':prompt},{'role':'user','content':packed(payload)}],
         temperature=0, max_completion_tokens=cap, response_format={'type':'json_object'},
         **({'reasoning_effort':'low'} if 'gpt-oss' in MODEL else {}))
@@ -54,7 +59,7 @@ async def _groq_json(prompt,payload,cap):
 
 async def ask(prompt,payload,cap):
     task={PLAN:"planning", DRAFT:"generation", AUDIT:"verification"}[prompt]
-    return await route_json(task,prompt,payload,cap,_groq_json)
+    return await route_json(task,prompt,payload,cap,partial(_groq_json,task=task))
 
 
 def educational_topic(question):

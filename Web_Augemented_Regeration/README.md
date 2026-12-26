@@ -115,3 +115,25 @@ For a deliberately narrow allowlist of standalone, stable computing explanations
 For controlled quota-efficiency testing, keep `WEB_PLANNER_PROVIDER=cohere` and `WEB_VERIFIER_PROVIDER=groq`. Compare `WEB_GENERATOR_PROVIDER=groq` against `WEB_GENERATOR_PROVIDER=cohere` in separate runs. One authorized key per provider; no rotation, no new dependencies. Cohere generation is experimental and not independently validated. A successful first pass uses three logical model requests; with Cohere generation, only one of those requests goes to Groq, excluding fallback/retries. Fewer duplicate-driven requests should reduce quota pressure, but provider throttling and incomplete answers can still occur.
 
 Run `python -m unittest -v test_v16` for offline tests and `python -u main.py` for live testing. Compare `/smart Explain me Bloom Filter` and `/deep Explain me Bloom Filter` with the same configuration, then repeat on the alternate generator. Check false positives, absence of false negatives in a standard correctly implemented insertion-only Bloom filter, insertion/lookup, tradeoffs and limitations against sources. The internal PASS is not an independent factual score. Preserve the logs and use the benchmark runner before frontend development.
+
+
+## Dedicated Groq generation and verification credentials
+
+For the active adaptive engine (`main.py`, also used by the adaptive benchmark), configure two distinct, authorized Groq credentials in the local `.env`:
+
+```dotenv
+GROQ_API_KEY=your_generation_key
+GROQ_API_KEY_01=your_verification_key
+GROQ_MODEL=openai/gpt-oss-120b
+COHERE_API_KEY=your_existing_cohere_key
+COHERE_MODEL=command-r7b-12-2024
+WEB_PLANNER_PROVIDER=cohere
+WEB_GENERATOR_PROVIDER=groq
+WEB_VERIFIER_PROVIDER=groq
+WEB_LLM_FALLBACK=1
+WEB_PROVIDER_DEBUG=1
+```
+
+Keep your existing search, ranking and budget settings. Generation uses `GROQ_API_KEY`; factual review and all its repair attempts use `GROQ_API_KEY_01`. Groq planning fallback and legacy chat use the primary key. The older legacy agent is unchanged. A missing or identical verifier credential causes a clear error; there is no key failover or rotation. Both clients retain the original budget guard, provider-directed retry rules and conservative model-wide daily cooldown. Keys in the same organization share its quota: task separation does not increase that quota. Use only authorized keys and permitted workload allocations. Logs display variable names, never key values. Restart the process after editing `.env`. Do not commit secrets.
+
+Run `python -m unittest -v test_v16 test_v152` for offline regression tests and `python -u main.py` for a live test. Expect `Groq credential slot: generation -> GROQ_API_KEY` and `Groq credential slot: verification -> GROQ_API_KEY_01` with provider diagnostics enabled. Live provider connectivity, factual quality and latency are not validated by the tests.

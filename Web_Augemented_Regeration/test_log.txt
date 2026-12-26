@@ -1,47 +1,185 @@
-test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
-test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
-test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
-test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
-test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
-test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
-test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
-test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
-test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
-test_defaults_bing_then_google (test_v161.SearchTests.test_defaults_bing_then_google) ... ok
-test_empty_fallback_disables_secondary (test_v161.SearchTests.test_empty_fallback_disables_secondary) ... ok
-test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
-test_old_configuration_cannot_request_removed_backends (test_v161.SearchTests.test_old_configuration_cannot_request_removed_backends) ... ok
-test_partial_primary_and_fallback_deduplicate (test_v161.SearchTests.test_partial_primary_and_fallback_deduplicate) ... ok
-test_success_no_fallback (test_v161.SearchTests.test_success_no_fallback) ... ok
-test_bing (test_v161.URLTests.test_bing) ... ok
-test_duck_explicit (test_v161.URLTests.test_duck_explicit) ... ok
-test_google (test_v161.URLTests.test_google) ... ok
-test_no_guess (test_v161.URLTests.test_no_guess) ... ok
-test_normal (test_v161.URLTests.test_normal) ... ok
-test_opaque (test_v161.URLTests.test_opaque) ... ok
-test_other_fields (test_v161.URLTests.test_other_fields) ... ok
-test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
-test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
+test_actual_ambiguity_clarifies (test_v16.AdaptiveTests.test_actual_ambiguity_clarifies) ... ok
+test_audit_cannot_silently_change_citation (test_v16.AdaptiveTests.test_audit_cannot_silently_change_citation) ... ok
+test_audit_explicit_citation_repair (test_v16.AdaptiveTests.test_audit_explicit_citation_repair) ... ok
+test_audit_schema_error_reported_without_repair_in_quick (test_v16.AdaptiveTests.test_audit_schema_error_reported_without_repair_in_quick) ... ok
+test_audit_schema_retry_once (test_v16.AdaptiveTests.test_audit_schema_retry_once) ... ok
+test_auto_quick_repairs_same_evidence_once (test_v16.AdaptiveTests.test_auto_quick_repairs_same_evidence_once) ... ok
+test_broad_complete_supported_answer_passes (test_v16.AdaptiveTests.test_broad_complete_supported_answer_passes) ... ok
+test_broad_one_unit_cannot_pass (test_v16.AdaptiveTests.test_broad_one_unit_cannot_pass) ... Executing <Task pending name='Task-35' coro=<AdaptiveTests.test_broad_one_unit_cannot_pass() running at /tmp/groq_task_split/test_v16.py:318> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at /usr/lib/python3.13/asyncio/futures.py:384, Task.task_wakeup()] created at /usr/lib/python3.13/asyncio/base_events.py:459> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.105 seconds
+ok
+test_carry_only_same_exact_passage (test_v16.AdaptiveTests.test_carry_only_same_exact_passage) ... ok
+test_compact_budget (test_v16.AdaptiveTests.test_compact_budget) ... ok
+test_context_windows_cover_long_paragraph (test_v16.AdaptiveTests.test_context_windows_cover_long_paragraph) ... ok
+test_context_windows_keep_lead_and_workflow (test_v16.AdaptiveTests.test_context_windows_keep_lead_and_workflow) ... ok
+test_cpu_deep_adaptive_skips_bge (test_v16.AdaptiveTests.test_cpu_deep_adaptive_skips_bge) ... ok
+test_deep_caps_bge (test_v16.AdaptiveTests.test_deep_caps_bge) ... ok
+test_definition_only_plan_expands (test_v16.AdaptiveTests.test_definition_only_plan_expands) ... ok
+test_depth_guard_respects_narrow_requests (test_v16.AdaptiveTests.test_depth_guard_respects_narrow_requests) ... ok
+test_deterministic_citations (test_v16.AdaptiveTests.test_deterministic_citations) ... ok
+test_duplicate_does_not_override_missing_requirements (test_v16.AdaptiveTests.test_duplicate_does_not_override_missing_requirements) ... ok
+test_duplicate_target_must_be_verified (test_v16.AdaptiveTests.test_duplicate_target_must_be_verified) ... ok
+test_evidence_diverse_facets (test_v16.AdaptiveTests.test_evidence_diverse_facets) ... ok
+test_explicit_quick_keeps_three_calls (test_v16.AdaptiveTests.test_explicit_quick_keeps_three_calls) ... ok
+test_false_clarification_recovers_without_model_retry (test_v16.AdaptiveTests.test_false_clarification_recovers_without_model_retry) ... ok
+test_instruction_not_clarification_in_deep (test_v16.AdaptiveTests.test_instruction_not_clarification_in_deep) ... ok
+test_invalid_audit_twice_fails_closed (test_v16.AdaptiveTests.test_invalid_audit_twice_fails_closed) ... ok
+test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_invalid_passage_and_conflicting_refs_rejected) ... ok
+test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
+test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
+test_invented_quote_rejected (test_v16.AdaptiveTests.test_invented_quote_rejected) ... ok
+test_latest_review_rejection_overrides_old_snapshot (test_v16.AdaptiveTests.test_latest_review_rejection_overrides_old_snapshot) ... ok
+test_length_retry_explicit_quick_disabled (test_v16.AdaptiveTests.test_length_retry_explicit_quick_disabled) ... ok
+test_length_retry_once (test_v16.AdaptiveTests.test_length_retry_once) ... ok
+test_local_recovery_before_new_search (test_v16.AdaptiveTests.test_local_recovery_before_new_search) ... ok
+test_new_pages_disable_unaudited_old_fallback (test_v16.AdaptiveTests.test_new_pages_disable_unaudited_old_fallback) ... ok
+test_no_new_pages_stops_repeated_ranking (test_v16.AdaptiveTests.test_no_new_pages_stops_repeated_ranking) ... ok
+test_no_web_no_generation (test_v16.AdaptiveTests.test_no_web_no_generation) ... ok
+test_numbered_audit_three_call_path (test_v16.AdaptiveTests.test_numbered_audit_three_call_path) ... ok
+test_numbered_evidence_exact_source_text (test_v16.AdaptiveTests.test_numbered_evidence_exact_source_text) ... ok
+test_numbered_support_explicit_citation_correction (test_v16.AdaptiveTests.test_numbered_support_explicit_citation_correction) ... ok
+test_numbered_support_still_checks_numbers (test_v16.AdaptiveTests.test_numbered_support_still_checks_numbers) ... ok
+test_older_snapshot_eligibility_is_conservative (test_v16.AdaptiveTests.test_older_snapshot_eligibility_is_conservative) ... ok
+test_omitted_audit_unit_fails (test_v16.AdaptiveTests.test_omitted_audit_unit_fails) ... ok
+test_optional_draft_gap_not_material (test_v16.AdaptiveTests.test_optional_draft_gap_not_material) ... ok
+test_partial_retained_on_later_error (test_v16.AdaptiveTests.test_partial_retained_on_later_error) ... ok
+test_persistent_truncation_never_publishes_unreviewed (test_v16.AdaptiveTests.test_persistent_truncation_never_publishes_unreviewed) ... ok
+test_pin_exact_prior_passage_with_budget (test_v16.AdaptiveTests.test_pin_exact_prior_passage_with_budget) ... ok
+test_planner_timeout_local_only_for_clear_topic (test_v16.AdaptiveTests.test_planner_timeout_local_only_for_clear_topic) ... ok
+test_query_dedup (test_v16.AdaptiveTests.test_query_dedup) ... ok
+test_quota_exhaustion_no_search (test_v16.AdaptiveTests.test_quota_exhaustion_no_search) ... ok
+test_redis_cache_typo_with_explicit_context (test_v16.AdaptiveTests.test_redis_cache_typo_with_explicit_context) ... ok
+test_redis_followup_uses_cited_context (test_v16.AdaptiveTests.test_redis_followup_uses_cited_context) ... ok
+test_redundancy_only_incomplete_stops_as_partial (test_v16.AdaptiveTests.test_redundancy_only_incomplete_stops_as_partial) ... ok
+test_redundant_units_pass_without_research_if_complete (test_v16.AdaptiveTests.test_redundant_units_pass_without_research_if_complete) ... ok
+test_rejected_quote_names_claim_for_recovery (test_v16.AdaptiveTests.test_rejected_quote_names_claim_for_recovery) ... ok
+test_repair_adds_points_and_reaudits_prior (test_v16.AdaptiveTests.test_repair_adds_points_and_reaudits_prior) ... ok
+test_reranker_cache_reuses_exact_pairs (test_v16.AdaptiveTests.test_reranker_cache_reuses_exact_pairs) ... ok
+test_single_planner (test_v16.AdaptiveTests.test_single_planner) ... ok
+test_smart_depth_target (test_v16.AdaptiveTests.test_smart_depth_target) ... ok
+test_smart_skips_bge (test_v16.AdaptiveTests.test_smart_skips_bge) ... ok
+test_snapshot_diagnostics_match_returned_answer (test_v16.AdaptiveTests.test_snapshot_diagnostics_match_returned_answer) ... ok
+test_stable_technical_snapshot_survives_new_page_audit_failure (test_v16.AdaptiveTests.test_stable_technical_snapshot_survives_new_page_audit_failure) ... ok
+test_standalone_radis_not_globally_rewritten (test_v16.AdaptiveTests.test_standalone_radis_not_globally_rewritten) ... ok
+test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end) ... ok
+test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
+test_cohere_planning_does_not_use_groq (test_v16.FixedGroqKeyTests.test_cohere_planning_does_not_use_groq) ... ok
+test_generation_and_all_verification_calls_use_fixed_keys (test_v16.FixedGroqKeyTests.test_generation_and_all_verification_calls_use_fixed_keys) ... ok
+test_groq_planner_fallback_uses_primary_only (test_v16.FixedGroqKeyTests.test_groq_planner_fallback_uses_primary_only) ... ok
+test_identical_key_rejected (test_v16.FixedGroqKeyTests.test_identical_key_rejected) ... ok
+test_missing_secondary_key_fails_closed (test_v16.FixedGroqKeyTests.test_missing_secondary_key_fails_closed) ... ok
+test_shared_daily_cooldown_not_bypassed (test_v16.FixedGroqKeyTests.test_shared_daily_cooldown_not_bypassed) ... ok
+test_verification_rate_limit_never_switches_to_primary (test_v16.FixedGroqKeyTests.test_verification_rate_limit_never_switches_to_primary) ... ok
+test_auth_errors_do_not_trigger_fallback (test_v16.ProviderGatewayTests.test_auth_errors_do_not_trigger_fallback) ... ok
+test_cohere_planner_groq_generator_and_verifier (test_v16.ProviderGatewayTests.test_cohere_planner_groq_generator_and_verifier) ... ok
+test_cohere_v2_response_and_request_shape (test_v16.ProviderGatewayTests.test_cohere_v2_response_and_request_shape) ... ok
+test_cohere_v2_usage (test_v16.ProviderGatewayTests.test_cohere_v2_usage) ... ok
+test_cohere_verifier_not_allowed (test_v16.ProviderGatewayTests.test_cohere_verifier_not_allowed) ... ok
+test_fallback_disabled (test_v16.ProviderGatewayTests.test_fallback_disabled) ... ok
+test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_plan_falls_back_once) ... ok
+test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
+test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
+test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... ok
+test_budget_and_ids (test_v152.EvidenceBudgetTests.test_budget_and_ids) ... ok
+test_large_pin_fails_closed (test_v152.EvidenceBudgetTests.test_large_pin_fails_closed) ... ok
+test_no_complete_passage_fails_closed (test_v152.EvidenceBudgetTests.test_no_complete_passage_fails_closed) ... ok
+test_pins_retained (test_v152.EvidenceBudgetTests.test_pins_retained) ... ok
+test_413_not_retried (test_v152.RequestBudgetTests.test_413_not_retried) ... ok
+test_large_audit_output_capped (test_v152.RequestBudgetTests.test_large_audit_output_capped) ... ok
+test_oversized_prompt_fails_before_request (test_v152.RequestBudgetTests.test_oversized_prompt_fails_before_request) ... ok
+test_retry_after (test_v152.RequestBudgetTests.test_retry_after) ... ok
+test_shrink_completion_preserving_input (test_v152.RequestBudgetTests.test_shrink_completion_preserving_input) ... ok
+test_stream_flag_preserved (test_v152.RequestBudgetTests.test_stream_flag_preserved) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 0.076s
+Ran 90 tests in 0.900s
 
 OK
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-DDGS backend bing: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS backend google: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing failed: RuntimeError | 0.00s
-DDGS backend google failed: RuntimeError | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 1 new usable URLs; 2 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+Research round 1/1: ['database management system advantages file system']
+Research failure: Verification: AuditSchemaError: Audit omitted units
+Research round 1/2: ['database management system advantages file system']
+Audit schema invalid: Audit omitted units ; retrying once.
+Research round 1/1: ['database management system advantages file system']
+Research round 1/1: ['DBMS overview definition how it works']
+Research round 1/1: ['DBMS overview definition how it works']
+Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
+Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
+Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
+Evidence: 2/3 passages | 1334/1400 estimated tokens | bge
+Evidence: 3/3 passages | 687/1400 estimated tokens | bm25
+Research round 1/1: ['database management system advantages file system']
+Planning recovery: ValueError; deterministic educational plan (no additional model call).
+Planning recovery: ValueError; deterministic educational plan (no additional model call).
+Research round 1/2: ['database management system advantages file system']
+Audit schema invalid: Audit omitted units ; retrying once.
+Research failure: Verification: AuditSchemaError: Audit omitted units
+Research round 1/1: ['database management system advantages file system']
+Research round 1/1: ['database management system advantages file system']
+Research failure: Verification: RuntimeError: Incomplete LLM response: length
+Research round 1/2: ['database management system advantages file system']
+Audit output truncated; retrying once with a 2200-token completion cap.
+Research round 1/2: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
+Research round 2/2: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
+Research failure: Generation: RuntimeError
+Research round 1/3: ['database management system advantages file system']
+Research round 2/3: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
+No new usable pages; stopping repeated research.
+Research round 1/2: ['database management system advantages file system']
+Research round 2/2: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
+No new usable pages; stopping repeated research.
+Research round 1/2: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
+Research failure: Generation: RuntimeError
+Research round 1/2: ['database management system advantages file system']
+Audit output truncated; retrying once with a 2200-token completion cap.
+Research failure: Verification: RuntimeError: Incomplete LLM response: length
+Evidence: 2/2 passages | 645/1400 estimated tokens | bm25
+Planning recovery: TimeoutError; deterministic educational plan (no additional model call).
+Research failure: planning: DailyQuotaError (HTTP 429): daily quota exhausted
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Redundant units removed; stopping without further research.
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Research round 1/1: ['database management system advantages file system']
+Evidence: 1/1 passages | 406/1400 estimated tokens | custom
+Evidence: 1/1 passages | 406/1400 estimated tokens | custom
+Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
+Research round 1/1: ['database management system advantages file system']
+Research failure: Generation: RuntimeError
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Research round 2/2: ['DBMS definition', 'DBMS mechanism']
+Research failure: Verification: RateLimitError (HTTP 429)
+Research round 1/2: ['database management system advantages file system']
+LLM route: planning -> Cohere
+LLM route: generation -> Groq
+LLM route: verification -> Groq
+LLM route: verification -> Groq
+LLM route: planning -> Cohere
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM route: verification -> Groq
+LLM route: verification -> Groq
+LLM route: generation -> Groq
+LLM route: verification -> Groq
+LLM route: verification -> Groq
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=200 | output tokens=40
+LLM route: generation -> Groq
+LLM generation: groq | input tokens=120 | output tokens=20
+LLM route: verification -> Groq
+LLM verification: groq | input tokens=120 | output tokens=20
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=1 | output tokens=1
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50
+LLM route: planning -> Cohere
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50
+LLM route: planning -> Cohere
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Budgeted evidence: 2/3 passages | estimated 470/1000 tokens
+Groq HTTP 429: provider requested a 0.5s retry delay.
