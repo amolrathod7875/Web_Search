@@ -39,6 +39,7 @@ test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_
 test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
 test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
 test_invented_quote_rejected (test_v16.AdaptiveTests.test_invented_quote_rejected) ... ok
+test_labeled_broad_draft_cannot_pass_without_core_facets (test_v16.AdaptiveTests.test_labeled_broad_draft_cannot_pass_without_core_facets) ... ok
 test_latest_review_rejection_overrides_old_snapshot (test_v16.AdaptiveTests.test_latest_review_rejection_overrides_old_snapshot) ... ok
 test_length_retry_explicit_quick_disabled (test_v16.AdaptiveTests.test_length_retry_explicit_quick_disabled) ... ok
 test_length_retry_once (test_v16.AdaptiveTests.test_length_retry_once) ... ok
@@ -79,6 +80,16 @@ test_smart_skips_bge (test_v16.AdaptiveTests.test_smart_skips_bge) ... ok
 test_snapshot_diagnostics_match_returned_answer (test_v16.AdaptiveTests.test_snapshot_diagnostics_match_returned_answer) ... ok
 test_stable_technical_snapshot_survives_new_page_audit_failure (test_v16.AdaptiveTests.test_stable_technical_snapshot_survives_new_page_audit_failure) ... ok
 test_standalone_radis_not_globally_rewritten (test_v16.AdaptiveTests.test_standalone_radis_not_globally_rewritten) ... ok
+test_structured_render_uses_only_valid_labels_and_citations (test_v16.AdaptiveTests.test_structured_render_uses_only_valid_labels_and_citations) ... ok
+test_targeted_cannot_overwrite_explicit_rejection (test_v16.AdaptiveTests.test_targeted_cannot_overwrite_explicit_rejection) ... ok
+test_targeted_conflicting_previously_accepted_claim_removed (test_v16.AdaptiveTests.test_targeted_conflicting_previously_accepted_claim_removed) ... ok
+test_targeted_conflicts_remove_all_old_units_even_if_repair_omits (test_v16.AdaptiveTests.test_targeted_conflicts_remove_all_old_units_even_if_repair_omits) ... ok
+test_targeted_failure_preserves_only_reviewed_rows (test_v16.AdaptiveTests.test_targeted_failure_preserves_only_reviewed_rows) ... ok
+test_targeted_invalid_support_does_not_become_pass (test_v16.AdaptiveTests.test_targeted_invalid_support_does_not_become_pass) ... ok
+test_targeted_omission_repair_uses_same_evidence_and_original_ids (test_v16.AdaptiveTests.test_targeted_omission_repair_uses_same_evidence_and_original_ids) ... ok
+test_targeted_respects_request_budget (test_v16.AdaptiveTests.test_targeted_respects_request_budget) ... ok
+test_targeted_still_omitted_stops_without_regeneration (test_v16.AdaptiveTests.test_targeted_still_omitted_stops_without_regeneration) ... ok
+test_targeted_unresolved_missing_requirements_remain (test_v16.AdaptiveTests.test_targeted_unresolved_missing_requirements_remain) ... ok
 test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end) ... ok
 test_total_search_budget_stops_another_round (test_v16.AdaptiveTests.test_total_search_budget_stops_another_round) ... ok
 test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
@@ -100,13 +111,7 @@ test_fallback_disabled (test_v16.ProviderGatewayTests.test_fallback_disabled) ..
 test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_plan_falls_back_once) ... ok
 test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
 test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
-test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... ok
-test_list_registered_engines_without_query (test_v161.ProbeTests.test_list_registered_engines_without_query) ... ok
-test_probe_accepts_registered_and_reports_unique_results (test_v161.ProbeTests.test_probe_accepts_registered_and_reports_unique_results) ... ok
-test_probe_rejects_unregistered_before_request (test_v161.ProbeTests.test_probe_rejects_unregistered_before_request) ... ok
-test_deadline_preserves_partial_primary (test_v161.SearchTests.test_deadline_preserves_partial_primary) ... ok
-test_deadline_returns_completed_searches (test_v161.SearchTests.test_deadline_returns_completed_searches) ... ok
-test_defaults_yahoo_then_startpage (test_v161.SearchTests.test_defaults_yahoo_then_startpage) ... Research round 1/2: ['database management system advantages file system']
+test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... Research round 1/2: ['database management system advantages file system']
 Research failure: Verification: AuditSchemaError: No positive audit judgment had valid support references
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: AuditSchemaError: Audit omitted units
@@ -139,6 +144,7 @@ Research failure: Verification: AuditSchemaError: Audit omitted units
 Research round 1/2: ['database management system advantages file system']
 Draft schema invalid; retrying once.
 Research failure: Generation: DraftSchemaError: No structurally valid draft units
+Research round 1/1: ['DBMS overview definition how it works']
 Research round 1/1: ['database management system advantages file system']
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: RuntimeError: Incomplete LLM response: length
@@ -187,6 +193,14 @@ Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms a
 Research round 2/2: ['DBMS definition', 'DBMS mechanism']
 Research failure: Verification: RateLimitError (HTTP 429)
 Research round 1/2: ['database management system advantages file system']
+Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Targeted audit failed; keeping only previously reviewed units.
+Research round 1/2: ['database management system advantages file system']
+Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Research round 1/2: ['database management system advantages file system']
+Research round 1/3: ['database management system advantages file system']
+Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Research round 1/2: ['database management system advantages file system']
 Research round 1/2: ['database management system advantages file system']
 Total search budget reached; stopping research.
 Research round 1/2: ['database management system advantages file system']
@@ -220,18 +234,13 @@ LLM route: planning -> Cohere
 LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
 LLM route: planning -> Groq
 LLM planning: groq | input tokens=100 | output tokens=50
-LLM route: planning -> Cohere
-Searching: query
-DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS requested backend startpage: attempt deadline reached | 0.20s
-Unique websites after RRF: 1
-Searching: fast
-Searching: slow
-DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS requested backend yahoo: attempt deadline reached | 0.20s
-DDGS search deadline reached; keeping completed results.
-Unique websites after RRF: 1
-DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00sok
+LLM route: planning -> Cohereok
+test_list_registered_engines_without_query (test_v161.ProbeTests.test_list_registered_engines_without_query) ... ok
+test_probe_accepts_registered_and_reports_unique_results (test_v161.ProbeTests.test_probe_accepts_registered_and_reports_unique_results) ... ok
+test_probe_rejects_unregistered_before_request (test_v161.ProbeTests.test_probe_rejects_unregistered_before_request) ... ok
+test_deadline_preserves_partial_primary (test_v161.SearchTests.test_deadline_preserves_partial_primary) ... ok
+test_deadline_returns_completed_searches (test_v161.SearchTests.test_deadline_returns_completed_searches) ... ok
+test_defaults_yahoo_then_startpage (test_v161.SearchTests.test_defaults_yahoo_then_startpage) ... ok
 test_empty_fallback_disables_secondary (test_v161.SearchTests.test_empty_fallback_disables_secondary) ... ok
 test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
 test_missing_registry_fails_closed (test_v161.SearchTests.test_missing_registry_fails_closed) ... ok
@@ -262,10 +271,21 @@ test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ...
 test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 137 tests in 1.677s
+Ran 148 tests in 1.567s
 
 OK
 
+Searching: query
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend startpage: attempt deadline reached | 0.20s
+Unique websites after RRF: 1
+Searching: fast
+Searching: slow
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: attempt deadline reached | 0.20s
+DDGS search deadline reached; keeping completed results.
+Unique websites after RRF: 1
+DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend startpage: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend startpage: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s

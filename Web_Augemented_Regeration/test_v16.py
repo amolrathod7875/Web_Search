@@ -80,6 +80,124 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out['verdict'],'PARTIAL'); self.assertTrue(out['verified']); self.assertEqual(out['logical_llm_calls'],3)
         self.assertIn('not reviewed',out['answer']); self.assertIn('Database constraints',out['answer']); self.assertNotIn('Security mechanisms',out['answer'])
         self.a.multi_query_search.assert_awaited_once()
+    def targeted_fixture(self):
+        texts=[('Database constraints enforce data integrity and valid references.','definition',4),
+               ('Security mechanisms restrict access to authorized users.','mechanism',3),
+               ('Transactions provide atomicity and consistent updates.','benefits',2)]
+        draft={'units':[{'text':t,'refs':['1:1'],'section':section} for t,section,_ in texts],'missing':[]}
+        initial={'units':[{'id':3,'ok':True,'support':[['1:1',[2]]]},{'id':2,'ok':True,'support':[['1:1',[3]]]}],
+                 'complete':False,'missing':['definition']}
+        repair={'units':[{'id':1,'ok':True,'support':[['1:1',[4]]]}],'complete':True,'missing':[], 'conflicting_reviewed_ids':[]}
+        return draft,initial,repair
+
+    async def test_targeted_omission_repair_uses_same_evidence_and_original_ids(self):
+        draft,initial,repair=self.targeted_fixture()
+        self.mocks([PLAN,draft,initial,repair])
+        out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertEqual(out['answer'].count('[1]'),3)
+        self.a.multi_query_search.assert_awaited_once(); self.a.crawl_web.assert_awaited_once()
+        self.a.select_compact.assert_called_once()
+        first=self.a.ask.call_args_list[2].args[1]; targeted=self.a.ask.call_args_list[3].args[1]
+        self.assertTrue(targeted['targeted_repair']); self.assertEqual(targeted['required_unit_ids'],[1])
+        self.assertEqual(targeted['evidence'],first['evidence'])
+        self.assertEqual([u['id'] for u in targeted['units']],[1])
+        self.assertEqual({u['id'] for u in targeted['reviewed_units']},{2,3})
+        self.assertLess(out['answer'].index('Database constraints'),out['answer'].index('Security mechanisms'))
+        self.assertLess(out['answer'].index('Security mechanisms'),out['answer'].index('Transactions'))
+
+    async def test_targeted_failure_preserves_only_reviewed_rows(self):
+        draft,initial,repair=self.targeted_fixture()
+        class RateLimitError(RuntimeError): status_code=429
+        self.mocks([PLAN,draft,initial,RateLimitError('quota')])
+        out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertNotIn('Database constraints',out['answer']); self.assertIn('Security mechanisms',out['answer'])
+        self.assertIn('429',out['recovery_error']); self.a.multi_query_search.assert_awaited_once()
+
+    async def test_targeted_still_omitted_stops_without_regeneration(self):
+        draft,initial,repair=self.targeted_fixture()
+        self.mocks([PLAN,draft,initial,{'units':[],'complete':True,'missing':[]}])
+        out=await self.a.run_agent('DBMS advantages',mode='deep')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertNotIn('Database constraints',out['answer']); self.assertIn('Audit omitted unit 1; not verified.',out['issues'])
+        self.a.multi_query_search.assert_awaited_once()
+
+    async def test_targeted_respects_request_budget(self):
+        draft,initial,repair=self.targeted_fixture()
+        self.mocks([PLAN,draft,initial])
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'3'}):
+            out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertEqual(out['logical_llm_calls'],3); self.assertEqual(out['verdict'],'PARTIAL')
+        self.assertNotIn('Database constraints',out['answer'])
+
+    def test_targeted_cannot_overwrite_explicit_rejection(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        initial['units'][1]={'id':2,'ok':False,'reason':'Unsupported mechanism'}
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        repair['units'].append({'id':2,'ok':True,'support':[['1:1',[3]]]})
+        with self.assertRaisesRegex(ValueError,'unexpected or duplicate ID'):
+            self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted)
+
+    def test_targeted_conflicting_previously_accepted_claim_removed(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        repair['conflicting_reviewed_ids']=[2]
+        _,(updated,complete,gaps,omitted)=self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted)
+        self.assertEqual({u['id'] for u in updated},{1,3}); self.assertFalse(complete); self.assertFalse(omitted)
+        self.assertIn('Contradiction flagged by targeted evidence review.',gaps)
+
+    def test_targeted_conflicts_remove_all_old_units_even_if_repair_omits(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        repair.update(units=[],conflicting_reviewed_ids=[2,3],complete=False)
+        _,(updated,complete,gaps,omitted)=self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted)
+        self.assertFalse(updated); self.assertFalse(complete); self.assertTrue(omitted)
+
+    def test_targeted_invalid_support_does_not_become_pass(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        repair['units'][0]['support']=[['9:9',[1]]]
+        _,(updated,complete,gaps,omitted)=self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted)
+        self.assertEqual({u['id'] for u in updated},{2,3}); self.assertFalse(complete)
+        self.assertTrue(any('Unknown or duplicate' in gap for gap in gaps))
+
+    def test_targeted_unresolved_missing_requirements_remain(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        repair.update(complete=False,missing=['workflow detail'])
+        _,(updated,complete,gaps,omitted)=self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted)
+        self.assertFalse(complete); self.assertEqual(len(updated),3)
+        self.assertIn('definition',gaps); self.assertIn('workflow detail',gaps)
+
+    def test_structured_render_uses_only_valid_labels_and_citations(self):
+        draft,initial,repair=self.targeted_fixture()
+        draft['units'][2]['section']='invented heading [99]'
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        self.assertNotIn('section',units[2])
+        text=self.a.render(list(reversed(units)),EVIDENCE,structured=True)
+        self.assertTrue(text.startswith('**Definition**'))
+        self.assertIn('**How it works**',text); self.assertIn('**Additional details**',text)
+        self.assertNotIn('invented heading',text); self.assertEqual(text.count('[1]'),3)
+        self.assertEqual(self.a.render([units[0]],EVIDENCE,structured=True),units[0]['text']+' [1]')
+
+    async def test_labeled_broad_draft_cannot_pass_without_core_facets(self):
+        draft,initial,repair=self.targeted_fixture()
+        # Enough units for quick mode, but all have optional-facet labels.
+        for unit in draft['units']: unit['section']='benefits'
+        audit={**repair,'units':initial['units']+repair['units']}
+        self.mocks([{**PLAN,'mode':'quick'},draft,audit])
+        out=await self.a.run_agent('Explain me DBMS',mode='quick')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertIn('Core explanatory section not verified: Definition.',out['issues'])
+        self.assertIn('Core explanatory section not verified: How it works.',out['issues'])
+        self.assertEqual(self.a.ask.call_args_list[1].args[1]['required_sections'],['definition','mechanism'])
+
     async def test_missing_verification_key_detected_before_search(self):
         self.mocks([PLAN])
         with patch.object(self.a,'groq_client_for',side_effect=self.a.ProviderError('Missing verification credential')):
