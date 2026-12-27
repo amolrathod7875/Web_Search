@@ -36,11 +36,19 @@ test_instruction_not_clarification_in_deep (test_v16.AdaptiveTests.test_instruct
 test_invalid_audit_twice_fails_closed (test_v16.AdaptiveTests.test_invalid_audit_twice_fails_closed) ... ok
 test_invalid_draft_twice_does_not_publish_or_audit (test_v16.AdaptiveTests.test_invalid_draft_twice_does_not_publish_or_audit) ... ok
 test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_invalid_passage_and_conflicting_refs_rejected) ... ok
+test_invalid_positive_reference_targeted_repair (test_v16.AdaptiveTests.test_invalid_positive_reference_targeted_repair) ... ok
 test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
 test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
 test_invented_quote_rejected (test_v16.AdaptiveTests.test_invented_quote_rejected) ... ok
 test_labeled_broad_draft_cannot_pass_without_core_facets (test_v16.AdaptiveTests.test_labeled_broad_draft_cannot_pass_without_core_facets) ... ok
 test_latest_review_rejection_overrides_old_snapshot (test_v16.AdaptiveTests.test_latest_review_rejection_overrides_old_snapshot) ... ok
+test_ledger_all_bad_positive_references_with_gaps_retains_earlier_claim (test_v16.AdaptiveTests.test_ledger_all_bad_positive_references_with_gaps_retains_earlier_claim) ... ok
+test_ledger_explicit_conflict_vetoes_positive (test_v16.AdaptiveTests.test_ledger_explicit_conflict_vetoes_positive) ... ok
+test_ledger_malformed_later_audit_never_restores_explicitly_rejected_claim (test_v16.AdaptiveTests.test_ledger_malformed_later_audit_never_restores_explicitly_rejected_claim) ... ok
+test_ledger_provenance_and_literal_support (test_v16.AdaptiveTests.test_ledger_provenance_and_literal_support) ... ok
+test_ledger_reserves_old_claims_against_full_replacement (test_v16.AdaptiveTests.test_ledger_reserves_old_claims_against_full_replacement) ... ok
+test_ledger_retains_prior_only_on_unchanged_evidence (test_v16.AdaptiveTests.test_ledger_retains_prior_only_on_unchanged_evidence) ... ok
+test_ledger_sticky_rejection_and_corrected_assertion (test_v16.AdaptiveTests.test_ledger_sticky_rejection_and_corrected_assertion) ... ok
 test_length_retry_explicit_quick_disabled (test_v16.AdaptiveTests.test_length_retry_explicit_quick_disabled) ... ok
 test_length_retry_once (test_v16.AdaptiveTests.test_length_retry_once) ... ok
 test_local_recovery_before_new_search (test_v16.AdaptiveTests.test_local_recovery_before_new_search) ... ok
@@ -62,6 +70,7 @@ test_partial_retained_on_later_error (test_v16.AdaptiveTests.test_partial_retain
 test_persistent_truncation_never_publishes_unreviewed (test_v16.AdaptiveTests.test_persistent_truncation_never_publishes_unreviewed) ... ok
 test_pin_exact_prior_passage_with_budget (test_v16.AdaptiveTests.test_pin_exact_prior_passage_with_budget) ... ok
 test_planner_timeout_local_only_for_clear_topic (test_v16.AdaptiveTests.test_planner_timeout_local_only_for_clear_topic) ... ok
+test_positive_repair_cannot_replace_negative_row (test_v16.AdaptiveTests.test_positive_repair_cannot_replace_negative_row) ... ok
 test_query_dedup (test_v16.AdaptiveTests.test_query_dedup) ... ok
 test_quick_bad_draft_does_not_retry (test_v16.AdaptiveTests.test_quick_bad_draft_does_not_retry) ... ok
 test_quick_incomplete_audit_returns_partial_without_research (test_v16.AdaptiveTests.test_quick_incomplete_audit_returns_partial_without_research) ... ok
@@ -97,21 +106,7 @@ test_valid_draft_siblings_audited_before_partial_publication (test_v16.AdaptiveT
 test_workflow_plan_does_not_require_unrelated_applications (test_v16.AdaptiveTests.test_workflow_plan_does_not_require_unrelated_applications) ... ok
 test_cohere_planning_does_not_use_groq (test_v16.FixedGroqKeyTests.test_cohere_planning_does_not_use_groq) ... ok
 test_generation_and_all_verification_calls_use_fixed_keys (test_v16.FixedGroqKeyTests.test_generation_and_all_verification_calls_use_fixed_keys) ... ok
-test_groq_planner_fallback_uses_primary_only (test_v16.FixedGroqKeyTests.test_groq_planner_fallback_uses_primary_only) ... ok
-test_identical_key_rejected (test_v16.FixedGroqKeyTests.test_identical_key_rejected) ... ok
-test_missing_secondary_key_fails_closed (test_v16.FixedGroqKeyTests.test_missing_secondary_key_fails_closed) ... ok
-test_shared_daily_cooldown_not_bypassed (test_v16.FixedGroqKeyTests.test_shared_daily_cooldown_not_bypassed) ... ok
-test_verification_rate_limit_never_switches_to_primary (test_v16.FixedGroqKeyTests.test_verification_rate_limit_never_switches_to_primary) ... ok
-test_auth_errors_do_not_trigger_fallback (test_v16.ProviderGatewayTests.test_auth_errors_do_not_trigger_fallback) ... ok
-test_cohere_planner_groq_generator_and_verifier (test_v16.ProviderGatewayTests.test_cohere_planner_groq_generator_and_verifier) ... ok
-test_cohere_v2_response_and_request_shape (test_v16.ProviderGatewayTests.test_cohere_v2_response_and_request_shape) ... ok
-test_cohere_v2_usage (test_v16.ProviderGatewayTests.test_cohere_v2_usage) ... ok
-test_cohere_verifier_not_allowed (test_v16.ProviderGatewayTests.test_cohere_verifier_not_allowed) ... ok
-test_fallback_disabled (test_v16.ProviderGatewayTests.test_fallback_disabled) ... ok
-test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_plan_falls_back_once) ... ok
-test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
-test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
-test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... Research round 1/2: ['database management system advantages file system']
+test_groq_planner_fallback_uses_primary_only (test_v16.FixedGroqKeyTests.test_groq_planner_fallback_uses_primary_only) ... Research round 1/2: ['database management system advantages file system']
 Research failure: Verification: AuditSchemaError: No positive audit judgment had valid support references
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: AuditSchemaError: Audit omitted units
@@ -144,8 +139,19 @@ Research failure: Verification: AuditSchemaError: Audit omitted units
 Research round 1/2: ['database management system advantages file system']
 Draft schema invalid; retrying once.
 Research failure: Generation: DraftSchemaError: No structurally valid draft units
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Targeted audit: reviewing 1 unreviewed or invalid-support unit(s), retaining 2 supported unit(s).
+Logical LLM call budget reached; stopping repair.
+Logical LLM call budget reached; no further generation and audit pair scheduled.
 Research round 1/1: ['DBMS overview definition how it works']
 Research round 1/1: ['database management system advantages file system']
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Research failure: Verification: AuditSchemaError: No positive audit judgment had valid support references
+Research round 1/2: ['database management system advantages file system']
+Research failure: Verification: AuditSchemaError: Invalid audit unit
+Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
+Claim ledger: retained 1 earlier supported unit(s) on unchanged evidence.
+Logical LLM call budget reached; no further generation and audit pair scheduled.
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: RuntimeError: Incomplete LLM response: length
 Research round 1/2: ['database management system advantages file system']
@@ -193,13 +199,13 @@ Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms a
 Research round 2/2: ['DBMS definition', 'DBMS mechanism']
 Research failure: Verification: RateLimitError (HTTP 429)
 Research round 1/2: ['database management system advantages file system']
-Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Targeted audit: reviewing 1 unreviewed or invalid-support unit(s), retaining 2 supported unit(s).
 Targeted audit failed; keeping only previously reviewed units.
 Research round 1/2: ['database management system advantages file system']
-Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Targeted audit: reviewing 1 unreviewed or invalid-support unit(s), retaining 2 supported unit(s).
 Research round 1/2: ['database management system advantages file system']
 Research round 1/3: ['database management system advantages file system']
-Targeted audit: reviewing 1 omitted unit(s), retaining 2 supported unit(s).
+Targeted audit: reviewing 1 unreviewed or invalid-support unit(s), retaining 2 supported unit(s).
 Research round 1/2: ['database management system advantages file system']
 Research round 1/2: ['database management system advantages file system']
 Total search budget reached; stopping research.
@@ -210,31 +216,33 @@ LLM route: generation -> Groq
 LLM route: verification -> Groq
 LLM route: verification -> Groq
 LLM route: planning -> Cohere
-LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
-LLM route: planning -> Groq
-LLM route: verification -> Groq
-LLM route: verification -> Groq
-LLM route: generation -> Groq
-LLM route: verification -> Groq
-LLM route: verification -> Groq
-LLM route: planning -> Cohere
-LLM route: planning -> Cohere
-LLM planning: cohere | input tokens=200 | output tokens=40
-LLM route: generation -> Groq
-LLM generation: groq | input tokens=120 | output tokens=20
-LLM route: verification -> Groq
-LLM verification: groq | input tokens=120 | output tokens=20
-LLM route: planning -> Cohere
-LLM route: planning -> Cohere
-LLM planning: cohere | input tokens=1 | output tokens=1
-LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
-LLM route: planning -> Groq
-LLM planning: groq | input tokens=100 | output tokens=50
-LLM route: planning -> Cohere
-LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
-LLM route: planning -> Groq
-LLM planning: groq | input tokens=100 | output tokens=50
-LLM route: planning -> Cohereok
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)ok
+test_identical_key_rejected (test_v16.FixedGroqKeyTests.test_identical_key_rejected) ... ok
+test_missing_secondary_key_fails_closed (test_v16.FixedGroqKeyTests.test_missing_secondary_key_fails_closed) ... ok
+test_shared_daily_cooldown_not_bypassed (test_v16.FixedGroqKeyTests.test_shared_daily_cooldown_not_bypassed) ... ok
+test_verification_rate_limit_never_switches_to_primary (test_v16.FixedGroqKeyTests.test_verification_rate_limit_never_switches_to_primary) ... ok
+test_auth_errors_do_not_trigger_fallback (test_v16.ProviderGatewayTests.test_auth_errors_do_not_trigger_fallback) ... ok
+test_cohere_planner_groq_generator_and_verifier (test_v16.ProviderGatewayTests.test_cohere_planner_groq_generator_and_verifier) ... ok
+test_cohere_v2_response_and_request_shape (test_v16.ProviderGatewayTests.test_cohere_v2_response_and_request_shape) ... ok
+test_cohere_v2_usage (test_v16.ProviderGatewayTests.test_cohere_v2_usage) ... ok
+test_cohere_verifier_not_allowed (test_v16.ProviderGatewayTests.test_cohere_verifier_not_allowed) ... ok
+test_fallback_disabled (test_v16.ProviderGatewayTests.test_fallback_disabled) ... ok
+test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_plan_falls_back_once) ... ok
+test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
+test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
+test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... ok
+test_long_wait_cooldown_no_retry_or_key_switch (test_v16.RetryWaitTests.test_long_wait_cooldown_no_retry_or_key_switch) ... ok
+test_no_retry_still_records_cooldown (test_v16.RetryWaitTests.test_no_retry_still_records_cooldown) ... ok
+test_short_wait_obeys_provider_interval (test_v16.RetryWaitTests.test_short_wait_obeys_provider_interval) ... ok
+test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
+test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
+test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
+test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
+test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
+test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
+test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
+test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
+test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
 test_list_registered_engines_without_query (test_v161.ProbeTests.test_list_registered_engines_without_query) ... ok
 test_probe_accepts_registered_and_reports_unique_results (test_v161.ProbeTests.test_probe_accepts_registered_and_reports_unique_results) ... ok
 test_probe_rejects_unregistered_before_request (test_v161.ProbeTests.test_probe_rejects_unregistered_before_request) ... ok
@@ -260,21 +268,50 @@ test_opaque (test_v161.URLTests.test_opaque) ... ok
 test_other_fields (test_v161.URLTests.test_other_fields) ... ok
 test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
 test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
-test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
-test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
-test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
-test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
-test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
-test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
-test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
-test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
-test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 148 tests in 1.567s
+Ran 160 tests in 2.262s
 
 OK
 
+LLM route: planning -> Groq
+LLM route: verification -> Groq
+LLM route: verification -> Groq
+LLM route: generation -> Groq
+LLM route: verification -> Groq
+LLM route: verification -> Groq
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=200 | output tokens=40
+LLM route: generation -> Groq
+LLM generation: groq | input tokens=120 | output tokens=20
+LLM route: verification -> Groq
+LLM verification: groq | input tokens=120 | output tokens=20
+LLM route: planning -> Cohere
+LLM route: planning -> Cohere
+LLM planning: cohere | input tokens=1 | output tokens=1
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50
+LLM route: planning -> Cohere
+LLM fallback: planning -> Groq (Cohere unavailable or invalid response)
+LLM route: planning -> Groq
+LLM planning: groq | input tokens=100 | output tokens=50
+LLM route: planning -> Cohere
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Groq HTTP 429: 23.0s provider cooldown; no further retry within the wait budget.
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Groq HTTP 429: 2.0s provider cooldown; no further retry within the wait budget.
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Groq HTTP 429: provider requested a 0.0s retry delay.
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
+  Rejections: unresolved duckduckgo search/redirect URL: 1
+DDGS requested backend startpage: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Searching: query
 DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend startpage: attempt deadline reached | 0.20s
@@ -307,11 +344,4 @@ Searching: beta
 DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Unique websites after RRF: 2
-DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-Token budget: estimated input 500 + completion cap 512 = 1012/7000
-DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
-  Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS requested backend startpage: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s

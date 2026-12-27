@@ -347,3 +347,49 @@ Educational drafts can now provide a validated `section` label (`definition`, `m
 No `.env` changes, dependency changes, search changes or provider changes are required. Default logical call budgets remain Quick=3, Smart=5 and Deep=7; transport retries remain separately limited and may still add latency. A later research round that changes the evidence must still re-audit the carried claims. This is incremental verification within one evidence snapshot, not a persistent claim cache or an independent fact-checking system.
 
 Offline regression command: `python -m unittest -v test_v16 test_v161 test_v153`. Live search reliability, semantic accuracy, omission-repair success rate and latency should be checked on the same five questions, then on the independent benchmark. Do not treat an internal PASS as independent accuracy proof.
+
+## Claim ledger and bounded quota waiting
+
+This release retains the existing search and provider routing. The adaptive
+agent maintains a request-local ledger with stable claim IDs keyed by exact
+claim text (ignoring whitespace only). This ledger is in memory, not a database;
+it is discarded after each request. `claim_ledger` in the result envelope is a
+diagnostic of claims seen during the request, not a list of everything published.
+A supported state means a validated model approval on a particular evidence
+snapshot, not an independently established fact.
+
+* Draft prompts ask for one independently checkable assertion per unit and
+  corrections to gaps rather than repeating already accepted text. Atomicity
+  and semantic entailment remain model judgments, not guarantees.
+* Earlier supported units receive priority in the eight-unit recovery draft.
+  Their original passage IDs, source URLs, text and exact supporting spans are
+  tracked locally. When the evidence changes, carried units must be re-audited.
+* An explicit negative judgment or conflict ID blocks the exact assertion for
+  the remainder of the request, including during malformed-audit recovery. A
+  corrected assertion must be independently audited. Paraphrase-level
+  contradiction detection is not guaranteed. Missing or invalid positive
+  references are distinguished from explicit negative judgments. On unchanged
+  or narrower evidence, eligible stable technical explanations can keep earlier
+  verified claims after a defective later review, with a PARTIAL verdict. If
+  newer evidence was not reviewed, the existing conservative snapshot policy
+  applies; the output identifies that limitation. No unchecked unit is promoted.
+* The existing targeted audit also repairs invalid positive references for
+  allowlisted stable technical questions, subject to the same call budget.
+  It never converts an explicit negative row to a positive one. New and carried
+  claims are still reviewed together when performing a subsequent generation
+  and audit pair; this is not a fully independent semantic claim verifier.
+* `WEB_MAX_RATE_LIMIT_WAIT=5` is the default total retry-sleep allowance per
+  Groq call (seconds; range 0–60). For a 429 with a valid numeric Retry-After
+  interval longer than the remaining allowance, stop the call and register a
+  conservative process-local model-wide cooldown. The same cooldown applies to
+  both fixed Groq credentials. No shortened retry interval or key switching.
+  When the provider does not supply a usable retry interval, the error is
+  surfaced; daily quota handling remains unchanged. This is not an overall
+  request deadline and does not eliminate provider/network latency.
+
+The new diagnostics and token-budget module must be installed alongside
+`adaptive.py`. No additional dependency, search backend or API key is required.
+Offline regression command: `python -m unittest -v test_v16 test_v153 test_v161`.
+Use the existing benchmark for live evaluation. The regression tests exercise
+mocked audit behaviors; they do not prove the factual correctness of the
+Bloom Filter answer or cross-source factual accuracy in live operation.

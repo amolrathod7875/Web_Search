@@ -1,6 +1,7 @@
 """Bound Groq request sizes; keep evidence snapshots identical across audits."""
 import asyncio
 import json
+import math
 import os
 import re
 import time
@@ -17,8 +18,31 @@ class DailyQuotaError(RuntimeError):
     status_code = 429
 
 
-# Per-model process-local cooldown. No credentials or provider bodies are stored.
+class RateLimitCooldownError(RuntimeError):
+    """A transient quota cooldown is active; no request is sent."""
+    status_code = 429
+
+
+# Conservative model-wide, process-local cooldown across both fixed credentials.
+# No credentials or provider bodies are stored.
 _daily_cooldowns = {}
+_transient_cooldowns = {}
+
+
+def transient_quota_message(model):
+    remaining = _transient_cooldowns.get(model, 0) - time.monotonic()
+    if remaining <= 0:
+        _transient_cooldowns.pop(model, None)
+        return None
+    return f'Groq transient rate-limit cooldown active for {model}: approximately {math.ceil(remaining)}s remaining.'
+
+
+def retry_wait_budget():
+    value = float(os.getenv('WEB_MAX_RATE_LIMIT_WAIT', '5'))
+    if not math.isfinite(value) or not 0 <= value <= 60:
+        raise ValueError('WEB_MAX_RATE_LIMIT_WAIT must be between 0 and 60 seconds')
+    return value
+
 
 
 def daily_quota_message(model):
@@ -96,6 +120,10 @@ async def budgeted_create(create, **kwargs):
     blocked = daily_quota_message(model)
     if blocked:
         raise DailyQuotaError(blocked)
+    transient = transient_quota_message(model)
+    if transient:
+        raise RateLimitCooldownError(transient)
+    wait_budget = retry_wait_budget()
     limit = setting('WEB_REQUEST_TOKEN_BUDGET', 7000, 1000)
     max_output = setting('WEB_MAX_COMPLETION_TOKENS', 2400, 256)
     prompt = input_estimate(kwargs['messages'], kwargs.get('model',''))
@@ -116,17 +144,33 @@ async def budgeted_create(create, **kwargs):
                 _daily_cooldowns[model] = time.monotonic() + delay
                 raise DailyQuotaError(daily_quota_message(model) or 'Groq daily quota exhausted.') from None
             # A 413 is not fixed by waiting. Never resend the same oversized input.
-            if getattr(exc,'status_code',None) != 429 or attempt >= retries:
+            if getattr(exc,'status_code',None) != 429:
                 raise
             headers = getattr(getattr(exc,'response',None),'headers',{}) or {}
             try:
                 delay = float(headers.get('retry-after',''))
             except (TypeError, ValueError):
                 raise exc  # no server-provided retry interval; surface error
-            if not 0 <= delay <= 60:
+            if not math.isfinite(delay) or delay < 0:
                 raise
+            # Do not truncate the provider's interval or switch credentials.
+            # A delay outside our request budget is a cooldown, not a retry.
+            until = time.monotonic() + delay + .1
+            _transient_cooldowns[model] = max(_transient_cooldowns.get(model,0), until)
+            if attempt >= retries or delay + .1 > wait_budget:
+                print(f'Groq HTTP 429: {delay:.1f}s provider cooldown; no further retry within the wait budget.')
+                raise RateLimitCooldownError(transient_quota_message(model) or 'Groq rate-limit cooldown active.') from None
             print(f'Groq HTTP 429: provider requested a {delay:.1f}s retry delay.')
-            await asyncio.sleep(delay + .1)
+            wait = max(0, _transient_cooldowns[model] - time.monotonic())
+            if wait > wait_budget:
+                raise RateLimitCooldownError(transient_quota_message(model) or 'Groq rate-limit cooldown active.') from None
+            wait_budget -= wait
+            await asyncio.sleep(wait)
+            # Concurrent requests may have extended the cooldown. Do not retry early.
+            transient = transient_quota_message(model)
+            if transient:
+                raise RateLimitCooldownError(transient)
+
 
 
 def budget_client(raw):

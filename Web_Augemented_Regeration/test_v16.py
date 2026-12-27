@@ -24,6 +24,97 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.env=patch.dict(os.environ,{'WEB_V16_RERANK':'adaptive','WEB_RERANKER':'bge','WEB_V16_EVIDENCE_TOKENS':'1400'}); self.env.start(); self.addCleanup(self.env.stop)
         os.environ.pop('WEB_MAX_LOGICAL_LLM_CALLS',None)
         self.addCleanup(lambda: [sys.modules.pop(n,None) for n in ('adaptive','adaptive_evidence')])
+    def test_ledger_provenance_and_literal_support(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        reviewed,*_=self.a.validate_review(REVIEW,units,EVIDENCE)
+        ledger=self.a.ClaimLedger(); ledger.accept(reviewed,EVIDENCE,REVIEW)
+        support=next(iter(ledger.entries.values()))['support'][0]
+        self.assertEqual(support['url'],PAGE['url'])
+        self.assertEqual(support['supporting_spans'],[REVIEW['units'][0]['quotes'][0]['quote']])
+        different=[{**EVIDENCE[0],'url':'https://example.org/other'}]
+        self.assertFalse(self.a.same_or_subset_evidence(EVIDENCE,different))
+        self.assertFalse(self.a.carry_reviewed(units,EVIDENCE,different,[]))
+
+    def test_ledger_reserves_old_claims_against_full_replacement(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        fresh=[{'id':i,'text':f'New assertion {i}.','refs':['1:1']} for i in range(1,9)]
+        combined=self.a.carry_reviewed(units,EVIDENCE,EVIDENCE,fresh)
+        self.assertEqual(len(combined),8)
+        self.assertEqual(combined[0]['text'],units[0]['text'])
+        self.assertEqual([u['id'] for u in combined],list(range(1,9)))
+
+    def test_ledger_sticky_rejection_and_corrected_assertion(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        ledger=self.a.ClaimLedger(); ledger.accept(units,EVIDENCE)
+        ledger.observe_rejections({'units':[{'id':1,'ok':False,'reason':'Contradicted by evidence'}]},units)
+        ledger.accept(units,EVIDENCE)
+        self.assertFalse(ledger.eligible(units))
+        self.assertEqual(ledger.summary()[0]['state'],'rejected')
+        corrected=[{**units[0],'text':'Database constraints enforce valid references.'}]
+        ledger.register(corrected)
+        self.assertNotEqual(ledger.summary()[0]['claim_id'],ledger.summary()[1]['claim_id'])
+        self.assertEqual(ledger.summary()[1]['state'],'unreviewed')
+
+    def test_ledger_explicit_conflict_vetoes_positive(self):
+        units,_=self.a.validate_draft(DRAFT,EVIDENCE)
+        ledger=self.a.ClaimLedger()
+        ledger.observe_rejections({**REVIEW,'conflicting_reviewed_ids':[1]},units)
+        ledger.accept(units,EVIDENCE)
+        self.assertFalse(ledger.eligible(units))
+        self.assertEqual(ledger.summary()[0]['state'],'contradicted')
+
+    async def test_ledger_all_bad_positive_references_with_gaps_retains_earlier_claim(self):
+        partial={**REVIEW,'complete':False,'missing':['mechanism']}
+        failed={'units':[{'id':1,'ok':True,'support':[['9:9',[1]]]},{'id':2,'ok':False,'reason':'redundant with unit 1'}], 'complete':False,'missing':['definition']}
+        draft2={'units':[DRAFT['units'][0],{'text':'Database constraints enforce valid references.','refs':['1:1']}],'missing':[]}
+        self.mocks([PLAN,DRAFT,partial,draft2,failed],evidence=[(EVIDENCE,'bm25')]*2)
+        out=await self.a.run_agent('Explain me DBMS',mode='smart')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertIn('Database constraints enforce data integrity.',out['answer'])
+        self.assertIn('valid support references',out['recovery_error'])
+        self.assertNotIn('Database constraints enforce valid references.',out['answer'])
+        self.assertEqual(out['claim_ledger'][0]['state'],'supported')
+
+    async def test_ledger_retains_prior_only_on_unchanged_evidence(self):
+        draft={'units':[DRAFT['units'][0],{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}],'missing':[]}
+        first={**REVIEW,'complete':False,'missing':['mechanism'],'units':[REVIEW['units'][0],{'id':2,'ok':False,'reason':'redundant with unit 1'}]}
+        later={'units':[{'id':1,'ok':True,'support':[['9:9',[1]]]},{'id':2,'ok':True,'support':[['1:1',[3]]]}],'complete':False,'missing':['mechanism']}
+        self.mocks([PLAN,draft,first,draft,later],evidence=[(EVIDENCE,'bm25')]*2)
+        out=await self.a.run_agent('Explain me DBMS',mode='smart')
+        self.assertEqual(out['verdict'],'PARTIAL')
+        self.assertIn('Database constraints enforce data integrity.',out['answer'])
+        self.assertIn('Security mechanisms',out['answer'])
+        self.assertTrue(any('earlier review on unchanged evidence' in x for x in out['issues']))
+
+    async def test_ledger_malformed_later_audit_never_restores_explicitly_rejected_claim(self):
+        draft,initial,_=self.targeted_fixture()
+        initial={'units':[{'id':1,'ok':True,'support':[['1:1',[4]]]},{'id':2,'ok':True,'support':[['1:1',[3]]]},{'id':3,'ok':True,'support':[['1:1',[2]]]}],'complete':False,'missing':['gap']}
+        bad={'units':[{'id':1,'ok':False,'reason':'Contradicted by evidence'},None],'complete':False,'missing':['definition']}
+        self.mocks([PLAN,draft,initial,draft,bad],evidence=[(EVIDENCE,'bm25')]*2)
+        out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertNotIn('Database constraints',out['answer'])
+        self.assertIn('Security mechanisms',out['answer'])
+        self.assertIn('AuditSchemaError',out['recovery_error'])
+        self.assertEqual(out['claim_ledger'][0]['state'],'rejected')
+
+    async def test_invalid_positive_reference_targeted_repair(self):
+        draft,initial,repair=self.targeted_fixture()
+        initial['units'].append({'id':1,'ok':True,'support':[['9:9',[1]]]})
+        self.mocks([PLAN,draft,initial,repair])
+        out=await self.a.run_agent('Explain me DBMS',mode='smart')
+        payload=self.a.ask.call_args_list[3].args[1]
+        self.assertTrue(payload['targeted_repair']); self.assertEqual([u['id'] for u in payload['units']],[1])
+        self.assertIn('Database constraints',out['answer'])
+        self.assertEqual(out['logical_llm_calls'],4)
+        self.assertEqual(out['verdict'],'PARTIAL') # three units, below Smart depth floor
+
+    def test_positive_repair_cannot_replace_negative_row(self):
+        draft,initial,repair=self.targeted_fixture()
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        initial['units'].append({'id':1,'ok':False,'reason':'Unsupported definition'})
+        accepted,*_=self.a.review_available_units(initial,units,EVIDENCE)
+        with self.assertRaises(ValueError):
+            self.a.merge_targeted_review(initial,repair,units,EVIDENCE,accepted,retry_positive={1})
+
     def test_query_dedup(self):
         self.assertEqual(self.a.unique_queries(['DBMS (advantages)','DBMS advantages','DBMS security'],3),['DBMS (advantages)','DBMS security'])
     async def test_single_planner(self):
@@ -879,5 +970,40 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(self.tb.DailyQuotaError): await self.a.ask(self.a.AUDIT,{},1300)
         self.api('mock-primary-only').assert_not_awaited()
         self.api('mock-verifier-only').assert_not_awaited()
+
+class RetryWaitTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        import token_budget as tb
+        self.tb=tb
+        tb._transient_cooldowns.clear(); tb._daily_cooldowns.clear()
+        self.addCleanup(tb._transient_cooldowns.clear); self.addCleanup(tb._daily_cooldowns.clear)
+        self.kw={'model':'openai/gpt-oss-120b','messages':[{'role':'user','content':'q'}], 'max_completion_tokens':512}
+
+    def limited(self,delay):
+        class Limited(RuntimeError): status_code=429
+        e=Limited('transient rate limit'); e.response=types.SimpleNamespace(headers={'retry-after':str(delay)})
+        return e
+
+    async def test_long_wait_cooldown_no_retry_or_key_switch(self):
+        api=AsyncMock(side_effect=self.limited(23)); other=AsyncMock(return_value='ok')
+        with patch.dict(os.environ,{'WEB_MAX_RATE_LIMIT_WAIT':'5'}), patch.object(self.tb,'input_estimate',return_value=500), patch.object(self.tb.asyncio,'sleep',AsyncMock()) as sleep, patch.object(self.tb.time,'monotonic',return_value=100):
+            with self.assertRaises(self.tb.RateLimitCooldownError): await self.tb.budgeted_create(api,**self.kw)
+            with self.assertRaises(self.tb.RateLimitCooldownError): await self.tb.budgeted_create(other,**self.kw)
+            sleep.assert_not_awaited(); api.assert_awaited_once(); other.assert_not_awaited()
+        with patch.object(self.tb.time,'monotonic',return_value=124),patch.object(self.tb,'input_estimate',return_value=500):
+            self.assertEqual(await self.tb.budgeted_create(other,**self.kw),'ok')
+
+    async def test_short_wait_obeys_provider_interval(self):
+        api=AsyncMock(side_effect=[self.limited(0),'ok'])
+        with patch.dict(os.environ,{'WEB_MAX_RATE_LIMIT_WAIT':'5','WEB_RATE_LIMIT_RETRIES':'1'}),patch.object(self.tb,'input_estimate',return_value=500):
+            self.assertEqual(await self.tb.budgeted_create(api,**self.kw),'ok')
+        self.assertEqual(api.await_count,2)
+
+    async def test_no_retry_still_records_cooldown(self):
+        api=AsyncMock(side_effect=self.limited(2))
+        with patch.dict(os.environ,{'WEB_RATE_LIMIT_RETRIES':'0'}),patch.object(self.tb,'input_estimate',return_value=500):
+            with self.assertRaises(self.tb.RateLimitCooldownError): await self.tb.budgeted_create(api,**self.kw)
+        self.assertIsNotNone(self.tb.transient_quota_message(self.kw['model']))
+        api.assert_awaited_once()
 
 if __name__=='__main__': unittest.main()
