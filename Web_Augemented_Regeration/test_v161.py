@@ -1,4 +1,4 @@
-import base64, importlib, os, sys, types, unittest
+import base64, importlib, os, sys, types, unittest, asyncio, threading, time
 from unittest.mock import Mock, patch
 from web_urls import clean_url, result_url, usable_page
 
@@ -73,5 +73,49 @@ class SearchTests(unittest.IsolatedAsyncioTestCase):
             sys.modules.pop('search',None); search=importlib.import_module('search')
             self.assertEqual(await search.search_web('DBMS',5),[])
             self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['bing'])
+
+    async def test_search_runs_queries_concurrently(self):
+        # The barrier proves two blocking DDGS calls were actually in flight.
+        barrier=threading.Barrier(2,timeout=2)
+        def text(q,**kw):
+            barrier.wait()
+            return [{'href':'https://example.org/'+q}]
+        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':'','DDGS_TIMEOUT':'5','DDGS_STAGE_TIMEOUT':'15'}):
+            sys.modules.pop('search',None); search=importlib.import_module('search')
+            out=await search.multi_query_search(['alpha','beta'],max_results=1)
+            self.assertEqual({r['url'] for r in out},{'https://example.org/alpha','https://example.org/beta'})
+    async def test_deadline_returns_completed_searches(self):
+        release=threading.Event()
+        def text(q,**kw):
+            if q=='slow': release.wait(3)
+            return [{'href':'https://example.org/'+q}]
+        try:
+            with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':'google','DDGS_TIMEOUT':'5','DDGS_STAGE_TIMEOUT':'15'}):
+                sys.modules.pop('search',None); search=importlib.import_module('search')
+                start=time.monotonic(); out=await search.multi_query_search(['fast','slow'],max_results=1,stage_timeout=.2)
+                self.assertLess(time.monotonic()-start,1.5)
+                self.assertEqual([r['url'] for r in out],['https://example.org/fast'])
+        finally:
+            release.set()
+    async def test_deadline_preserves_partial_primary(self):
+        release=threading.Event()
+        def text(q,**kw):
+            if kw['backend']=='google': release.wait(3)
+            return [{'href':'https://example.org/'+kw['backend']}]
+        try:
+            with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':'google','DDGS_TIMEOUT':'5','DDGS_STAGE_TIMEOUT':'15'}):
+                sys.modules.pop('search',None); search=importlib.import_module('search')
+                out=await search.multi_query_search(['query'],max_results=2,stage_timeout=.2)
+                self.assertEqual([r['url'] for r in out],['https://example.org/bing'])
+        finally:
+            release.set()
+    async def test_recent_search_does_not_duplicate_rrf_vote(self):
+        text=Mock(return_value=[{'href':'https://example.org/a'}])
+        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':''}):
+            sys.modules.pop('search',None); search=importlib.import_module('search')
+            with patch.object(search,'fuse_results',wraps=search.fuse_results) as fuse:
+                await search.multi_query_search(['query','query'],max_results=1,timelimit='w')
+                self.assertEqual(len(fuse.call_args.args[0]),1)
+            self.assertEqual(text.call_count,2)
 
 if __name__=='__main__':unittest.main()

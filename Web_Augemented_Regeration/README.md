@@ -137,3 +137,59 @@ WEB_PROVIDER_DEBUG=1
 Keep your existing search, ranking and budget settings. Generation uses `GROQ_API_KEY`; factual review and all its repair attempts use `GROQ_API_KEY_01`. Groq planning fallback and legacy chat use the primary key. The older legacy agent is unchanged. A missing or identical verifier credential causes a clear error; there is no key failover or rotation. Both clients retain the original budget guard, provider-directed retry rules and conservative model-wide daily cooldown. Keys in the same organization share its quota: task separation does not increase that quota. Use only authorized keys and permitted workload allocations. Logs display variable names, never key values. Restart the process after editing `.env`. Do not commit secrets.
 
 Run `python -m unittest -v test_v16 test_v152` for offline regression tests and `python -u main.py` for a live test. Expect `Groq credential slot: generation -> GROQ_API_KEY` and `Groq credential slot: verification -> GROQ_API_KEY_01` with provider diagnostics enabled. Live provider connectivity, factual quality and latency are not validated by the tests.
+
+## Bounded search and incomplete-audit recovery
+
+This update responds to the ingestion/embeddings test report. Keep the existing
+Cohere planner, dual fixed Groq credentials, Bing/Google allowlist, URL validation,
+RRF, and evidence ranking configuration. No additional dependencies.
+
+Optional `.env` settings (defaults shown):
+
+```dotenv
+DDGS_TIMEOUT=5
+DDGS_STAGE_TIMEOUT=15
+DDGS_TOTAL_SEARCH_TIMEOUT=25
+WEB_GROQ_TIMEOUT=15
+```
+
+The search scheduler runs logical queries concurrently with at most three blocking
+DDGS workers in the process. Bing/Google remain the only explicitly requested
+backends, with fallback on insufficient results. A per-attempt await deadline is
+DDGS_TIMEOUT + 1 seconds, bounded by the shared stage deadline. Completed results
+are retained even if another query or fallback times out. Freshness-filtered and
+unfiltered results are merged before RRF. The adaptive engine also limits cumulative
+search-stage waiting across rounds. These budgets bound async waiting, not total
+answer time: crawling, model calls, ranking and provider retry delays are separate.
+A blocking DDGS worker cannot be forcibly interrupted; late results are ignored,
+worker count is bounded, and process exit can still wait for outstanding workers.
+Smaller time budgets can reduce evidence coverage; do not compensate by inventing
+claims or bypassing verification. Increase the configured budgets only if needed.
+
+The verifier key is checked locally after planning and before internet research.
+The Groq clients both use an explicit SDK timeout; there is no automatic credential
+rotation or extra timeout retry. Existing organization-level cooldown and retry
+handling is unchanged. `WEB_RATE_LIMIT_RETRIES=1` is an optional latency-oriented
+setting; it can reduce successful recovery from a transient 429.
+
+For otherwise structurally valid audits that omit some expected IDs, existing
+citation/number/quote checks still apply to each returned row. Omitted IDs are
+marked unverified. If any rows pass, return only those rows as PARTIAL, without
+regenerating the whole answer for that omission. An empty or entirely invalid
+audit remains a failure and follows the existing bounded retry policy (explicit
+Quick has no repair). Unknown/duplicate IDs still fail closed. A partial result
+is not proof of full accuracy or completeness. Explicit rejections are not
+ignored and earlier claims are not automatically reinstated.
+
+Offline checks:
+
+```bash
+python -m unittest -v test_v16.py test_v161.py
+```
+
+Live regression: compare `/quick Explain me working of Ingestion and Embeddings`,
+`/smart Explain me working of Ingestion and Embeddings`, and `/deep Explain me
+working of Ingestion and Embeddings`. Measure independently judged accuracy,
+coverage, elapsed time and provider calls. Also test `/smart Explain me RRF in
+information retrieval` (the acronym is ambiguous outside this context). No live
+provider performance or accuracy has been established by these offline tests.

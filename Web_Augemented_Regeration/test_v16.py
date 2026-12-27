@@ -56,6 +56,48 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
     def test_unsupported_number_rejected(self):
         units,_=self.a.validate_draft({'units':[{'text':'Database constraints prevent 99% of errors.','refs':['1:1']}]},EVIDENCE)
         self.assertFalse(self.a.validate_review(REVIEW,units,EVIDENCE)[0])
+    def test_incomplete_audit_retains_only_supported_rows(self):
+        draft={'units':[DRAFT['units'][0],{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}],'missing':[]}
+        units,_=self.a.validate_draft(draft,EVIDENCE)
+        accepted,complete,gaps,omitted=self.a.review_available_units(REVIEW,units,EVIDENCE)
+        self.assertEqual([u['id'] for u in accepted],[1]); self.assertFalse(complete); self.assertTrue(omitted)
+        self.assertIn('Audit omitted unit 2; not verified.',gaps)
+    def test_incomplete_audit_never_accepts_invalid_support(self):
+        units,_=self.a.validate_draft({'units':[DRAFT['units'][0],{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}]},EVIDENCE)
+        bad={**REVIEW,'units':[{'id':1,'ok':True,'support':[['9:9',[1]]]}]}
+        with self.assertRaisesRegex(ValueError,'Audit omitted units'):
+            self.a.review_available_units(bad,units,EVIDENCE)
+    def test_incomplete_audit_duplicate_id_not_salvaged(self):
+        units,_=self.a.validate_draft({'units':[DRAFT['units'][0],{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}]},EVIDENCE)
+        bad={**REVIEW,'units':REVIEW['units']*2}
+        with self.assertRaisesRegex(ValueError,'Malformed audit unit'):
+            self.a.review_available_units(bad,units,EVIDENCE)
+    async def test_quick_incomplete_audit_returns_partial_without_research(self):
+        draft={'units':[DRAFT['units'][0],{'text':'Security mechanisms restrict access to authorized users.','refs':['1:1']}],'missing':[]}
+        self.mocks([{**PLAN,'mode':'quick'},draft,REVIEW])
+        out=await self.a.run_agent('DBMS advantages',mode='quick')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertTrue(out['verified']); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertIn('not reviewed',out['answer']); self.assertIn('Database constraints',out['answer']); self.assertNotIn('Security mechanisms',out['answer'])
+        self.a.multi_query_search.assert_awaited_once()
+    async def test_missing_verification_key_detected_before_search(self):
+        self.mocks([PLAN])
+        with patch.object(self.a,'groq_client_for',side_effect=self.a.ProviderError('Missing verification credential')):
+            out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'ERROR'); self.assertIn('Configuration',out['recovery_error'])
+        self.a.multi_query_search.assert_not_awaited()
+    async def test_total_search_budget_stops_another_round(self):
+        self.mocks([PLAN],evidence=[([], 'bm25')])
+        self.a.multi_query_search.return_value=[]
+        # Simulate a stage that consumed all of its time allocation.
+        tick=[0]
+        def clock():
+            tick[0]+=30
+            return tick[0]
+        with patch.object(self.a.time,'perf_counter',side_effect=clock),patch.dict(os.environ,{'DDGS_TOTAL_SEARCH_TIMEOUT':'25'}):
+            result=await self.a.run_agent('DBMS advantages')
+        self.a.multi_query_search.assert_awaited_once()
+        self.assertEqual(result['rounds'],1); self.assertFalse(result['verified'])
+
     def test_omitted_audit_unit_fails(self):
         units,_=self.a.validate_draft(DRAFT,EVIDENCE)
         with self.assertRaises(ValueError): self.a.validate_review({'units':[],'complete':True,'missing':[]},units,EVIDENCE)
@@ -532,8 +574,9 @@ class FixedGroqKeyTests(unittest.IsolatedAsyncioTestCase):
             'WEB_RATE_LIMIT_RETRIES':'0'},clear=False)
         self.env.start(); self.addCleanup(self.env.stop)
         self.clients={}
-        def fake_groq(*,api_key,max_retries):
+        def fake_groq(*,api_key,max_retries,timeout):
             self.assertEqual(max_retries,0)
+            self.assertGreaterEqual(timeout,1)
             create=AsyncMock(return_value=types.SimpleNamespace(
                 choices=[types.SimpleNamespace(finish_reason='stop',message=types.SimpleNamespace(content='{"result":"ok"}'))],
                 usage=types.SimpleNamespace(prompt_tokens=100,completion_tokens=20)))

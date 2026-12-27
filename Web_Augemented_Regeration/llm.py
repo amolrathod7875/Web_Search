@@ -1,6 +1,7 @@
 """Evidence-grounded answer generation."""
 import os
 import json
+import math
 from datetime import date
 from functools import lru_cache
 from groq import AsyncGroq
@@ -9,7 +10,19 @@ from token_budget import budget_client
 from llm_gateway import ProviderError
 
 load_dotenv()
-client = budget_client(AsyncGroq(api_key=os.getenv('GROQ_API_KEY'), max_retries=0))
+
+
+def groq_timeout():
+    try:
+        value=float(os.getenv('WEB_GROQ_TIMEOUT','15'))
+    except ValueError:
+        raise ProviderError('WEB_GROQ_TIMEOUT must be a number.') from None
+    if not math.isfinite(value) or not 1<=value<=60:
+        raise ProviderError('WEB_GROQ_TIMEOUT must be between 1 and 60 seconds.')
+    return value
+
+
+client = budget_client(AsyncGroq(api_key=os.getenv('GROQ_API_KEY'), max_retries=0, timeout=groq_timeout()))
 MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b')
 
 
@@ -25,7 +38,7 @@ def _verification_client():
         raise ProviderError('GROQ_API_KEY_01 is missing; configure the authorized verification key.')
     if key == os.getenv('GROQ_API_KEY', '').strip():
         raise ProviderError('GROQ_API_KEY_01 must be a different credential from GROQ_API_KEY.')
-    return budget_client(AsyncGroq(api_key=key, max_retries=0))
+    return budget_client(AsyncGroq(api_key=key, max_retries=0, timeout=groq_timeout()))
 
 
 def groq_client_for(task):

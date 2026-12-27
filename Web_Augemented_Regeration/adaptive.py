@@ -289,6 +289,30 @@ def validate_review(data,units,sources):
     return accepted,complete,list(dict.fromkeys(gaps))
 
 
+def review_available_units(data, units, sources):
+    """Audit rows already returned; missing IDs are explicitly unverified.
+
+    Malformed/duplicate/unknown rows still fail closed. A fully absent audit
+    follows the existing bounded retry policy. No acceptance is inferred.
+    """
+    try:
+        accepted,complete,gaps=validate_review(data,units,sources)
+        return accepted,complete,gaps,False
+    except ValueError as exc:
+        if str(exc)!='Audit omitted units':
+            raise
+        seen={row['id'] for row in data['units']}
+        omitted=[u['id'] for u in units if u['id'] not in seen]
+        if not seen:
+            raise
+        patched={**data,'complete':False,'units':[*data['units'],
+            *[{'id':uid,'ok':False,'reason':f'Audit omitted unit {uid}; not verified.'} for uid in omitted]]}
+        accepted,_,gaps=validate_review(patched,units,sources)
+        if not accepted:
+            raise ValueError('Audit omitted units; no valid supported rows') from None
+        return accepted,False,gaps,True
+
+
 def carry_reviewed(previous_units, previous_evidence, current_evidence, new_units):
     """Carry only unchanged evidence references into a NEW draft for re-audit.
 
@@ -366,16 +390,25 @@ async def run_agent(query,max_rounds=2,*,plan=None,history=(),mode=None):
         if plan is None:
             calls+=1; plan=await timed('Planning',plan_request,query,history,mode or {1:'quick',2:'smart',3:'deep'}[max_rounds])
         if plan.get('clarification'): return finish(plan['clarification'],'CLARIFY')
+        # Validate the dedicated verifier credential before spending time on search.
+        current_stage='Configuration'
+        groq_client_for('verification')
         requested_mode=mode
         mode=plan['mode']; max_rounds=BUDGETS[mode]; resolved=plan['query']; objectives=plan['objectives']; queries=plan['queries']; focus=objectives; local_recovery=False; last_ids=None
         # Auto-selected Quick may repair once; explicit Quick keeps the three-call cap.
         allow_recovery=(mode!='quick' or requested_mode=='auto')
         retry_same=False; audit_length_retried=False; rank_cache={}
+        search_budget=float(os.getenv('DDGS_TOTAL_SEARCH_TIMEOUT','25'))
+        if not 1 <= search_budget <= 120: raise ValueError('DDGS_TOTAL_SEARCH_TIMEOUT must be between 1 and 120')
         for round_no in range(1,max_rounds+1):
+            remaining=search_budget-timings['DDGS search']
+            if remaining<=0:
+                print('Total search budget reached; stopping research.')
+                break
             rounds=round_no
             print(f'Research round {rounds}/{max_rounds}: {queries}')
             searched.extend(queries)
-            rows=await timed('DDGS search',multi_query_search,queries=queries,max_results=5,timelimit=temporal_window(query))
+            rows=await timed('DDGS search',multi_query_search,queries=queries,max_results=5,timelimit=temporal_window(query),stage_timeout=remaining)
             found.update(url_key(r['url']) for r in rows)
             sites=pick_sites([r for r in rows if url_key(r['url']) not in attempted],queries,5)
             count_before=len(collected)
@@ -416,7 +449,7 @@ async def run_agent(query,max_rounds=2,*,plan=None,history=(),mode=None):
                 try:
                     raw=await timed('Verification',ask,AUDIT,audit_payload,1500 if len(units)>5 else 1300)
                     try:
-                        accepted,complete,gaps=validate_review(raw,units,evidence)
+                        accepted,complete,gaps,omitted_rows=review_available_units(raw,units,evidence)
                     except ValueError as exc:
                         raise AuditSchemaError(validation_label(exc)) from None
                 except (AuditSchemaError,json.JSONDecodeError,RuntimeError) as exc:
@@ -438,7 +471,7 @@ async def run_agent(query,max_rounds=2,*,plan=None,history=(),mode=None):
                         retry_payload=audit_payload
                     calls+=1; raw=await timed('Verification',ask,AUDIT,retry_payload,2200 if truncated else 1500)
                     try:
-                        accepted,complete,gaps=validate_review(raw,units,evidence)
+                        accepted,complete,gaps,omitted_rows=review_available_units(raw,units,evidence)
                     except ValueError as exc:
                         raise AuditSchemaError(validation_label(exc)) from None
                 # A model PASS must not turn a broad explanation into a definition-only answer.
@@ -458,6 +491,12 @@ async def run_agent(query,max_rounds=2,*,plan=None,history=(),mode=None):
                     snapshot={'answer':answer,'units':accepted,'evidence':evidence,'issues':list(issues),'backend':backend}
                     fallback_allowed=True
                     if complete: issues=[]; return finish(answer,'PASS',True,evidence)
+                    if omitted_rows:
+                        # The model omitted judgments, not necessarily facts.
+                        # Keep only reviewed claims, stop rather than incur an
+                        # expensive full regeneration for a response-format error.
+                        recovery_error='Verification: audit omitted units; only individually supported rows returned.'
+                        return finish('Partial answer — some draft units were not reviewed.\n\n'+answer,'PARTIAL',True,evidence)
                     if len(accepted)>=floor and redundant_only_review(raw,accepted,units):
                         # A duplicate is not missing evidence. Keep the model's non-PASS
                         # judgement, but avoid more expensive research for duplication.
