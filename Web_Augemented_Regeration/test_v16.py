@@ -22,6 +22,7 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         for name in ('adaptive','adaptive_evidence','claims'): sys.modules.pop(name,None)
         self.a=importlib.import_module('adaptive'); self.e=importlib.import_module('adaptive_evidence')
         self.env=patch.dict(os.environ,{'WEB_V16_RERANK':'adaptive','WEB_RERANKER':'bge','WEB_V16_EVIDENCE_TOKENS':'1400'}); self.env.start(); self.addCleanup(self.env.stop)
+        os.environ.pop('WEB_MAX_LOGICAL_LLM_CALLS',None)
         self.addCleanup(lambda: [sys.modules.pop(n,None) for n in ('adaptive','adaptive_evidence')])
     def test_query_dedup(self):
         self.assertEqual(self.a.unique_queries(['DBMS (advantages)','DBMS advantages','DBMS security'],3),['DBMS (advantages)','DBMS security'])
@@ -238,7 +239,8 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
                    evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25'),(other_ev,'bm25')])
         self.a.multi_query_search.side_effect=[[{'url':PAGE['url'],'title':PAGE['title']}],[{'url':other['url'],'title':other['title']}]]
         self.a.crawl_web.side_effect=[[PAGE],[other]]
-        result=await self.a.run_agent('DBMS advantages')
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'7'}):
+            result=await self.a.run_agent('DBMS advantages')
         self.assertEqual(result['rounds'],2); self.assertFalse(result['verified']); self.assertEqual(result['evidence'],[])
 
     def compact_review(self, spans, pid='1:1', **extra):
@@ -461,7 +463,8 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
         self.mocks([PLAN,draft,audit,draft,audit,draft,RateLimitError('quota exhausted')],evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25'),(other_ev,'bm25')])
         self.a.multi_query_search.side_effect=[[{'url':PAGE['url'],'title':PAGE['title']}],[{'url':other['url'],'title':other['title']}]]
         self.a.crawl_web.side_effect=[[PAGE],[other]]
-        out=await self.a.run_agent('explain me DBMS',mode='auto')
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'7'}):
+            out=await self.a.run_agent('explain me DBMS',mode='auto')
         self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],7)
         self.assertEqual(out['evidence'],EVIDENCE); self.assertIn('Newly retrieved pages could not be audited',out['answer']); self.assertIn('429',out['recovery_error'])
 
@@ -470,6 +473,127 @@ class AdaptiveTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(self.a.stable_technical_explanation(q),q)
         for q in ['explain me latest AI','explain me AI cancer diagnosis','explain me AI regulations','explain me my database','explain me tax law','explain me stock prices','DBMS advantages']:
             self.assertFalse(self.a.stable_technical_explanation(q),q)
+
+
+    def test_draft_salvage_rejects_invalid_reference_and_inline_citation(self):
+        draft={'units':[DRAFT['units'][0],{'text':'Invented source','refs':['9:9']},
+                        {'text':'Inline [9]','refs':['1:1']}], 'missing':[]}
+        units,missing,dropped=self.a.draft_available_units(draft,EVIDENCE)
+        self.assertEqual(dropped,2)
+        self.assertEqual(units,self.a.validate_draft(DRAFT,EVIDENCE)[0])
+        self.assertEqual(missing,[])
+
+    async def test_valid_draft_siblings_audited_before_partial_publication(self):
+        draft={'units':[DRAFT['units'][0],{'text':'Invented claim','refs':['9:9']}], 'missing':[]}
+        self.mocks([PLAN,draft,REVIEW])
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertTrue(out['verified']); self.assertNotIn('Invented claim',out['answer'])
+        self.assertEqual(len(self.a.ask.call_args_list[-1].args[1]['units']),1)
+        self.assertIn('malformed draft',out['recovery_error'])
+
+    async def test_malformed_draft_retry_reserves_audit(self):
+        self.mocks([PLAN,{'units':'wrong'},DRAFT,REVIEW])
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PASS'); self.assertEqual(out['logical_llm_calls'],4)
+        self.assertEqual(self.a.ask.call_args_list[2].args[1]['schema_feedback'],'Invalid draft units')
+
+    async def test_invalid_draft_twice_does_not_publish_or_audit(self):
+        self.mocks([PLAN,{'units':'wrong'},{'units':[]}])
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'ERROR'); self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],3)
+        self.assertIn('DraftSchemaError',out['recovery_error'])
+
+    async def test_quick_bad_draft_does_not_retry(self):
+        self.mocks([{**PLAN,'mode':'quick'},{'units':[]}])
+        out=await self.a.run_agent('DBMS advantages',mode='quick')
+        self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],2)
+
+    async def test_smart_default_budget_returns_partial_before_second_search(self):
+        incomplete={**REVIEW,'complete':False,'missing':['security']}
+        self.mocks([PLAN,DRAFT,incomplete,DRAFT,incomplete],evidence=[(EVIDENCE,'bm25')]*2)
+        out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],5)
+        self.assertIn('budget reached',out['recovery_error']); self.a.multi_query_search.assert_awaited_once()
+
+    async def test_budget_reserves_audit_on_structural_retry(self):
+        self.mocks([PLAN,{'units':[]}])
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'3'}):
+            out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],2)
+
+    async def test_budget_stops_audit_schema_retry_at_cap(self):
+        self.mocks([PLAN,DRAFT,{'units':[],'complete':True,'missing':[]}])
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'3'}):
+            out=await self.a.run_agent('DBMS advantages',mode='smart')
+        self.assertFalse(out['verified']); self.assertEqual(out['logical_llm_calls'],3)
+
+    async def test_no_actionable_gap_stops_partial_not_pass(self):
+        incomplete={**REVIEW,'complete':False,'missing':[]}
+        self.mocks([PLAN,DRAFT,incomplete])
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],3)
+        self.a.multi_query_search.assert_awaited_once()
+
+    async def test_all_invalid_positive_references_preserve_prior_snapshot(self):
+        incomplete={**REVIEW,'complete':False,'missing':['security']}
+        invalid={**REVIEW,'units':[{'id':1,'ok':True,'support':[['9:9',[1]]]}]}
+        self.mocks([PLAN,DRAFT,incomplete,DRAFT,invalid],evidence=[(EVIDENCE,'bm25')]*2)
+        out=await self.a.run_agent('DBMS advantages')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['evidence'],EVIDENCE)
+        self.assertIn('valid support references',out['recovery_error'])
+        self.assertEqual(out['issues'],['security'])
+
+    def test_workflow_plan_does_not_require_unrelated_applications(self):
+        q='Explain me working of Ingestion and Embeddings'
+        plan=self.a.local_educational_plan(self.a.educational_topic(q),q,'smart')
+        self.assertEqual(plan['query'],q)
+        self.assertTrue(all(not x.lower().startswith('working of') for x in plan['queries']))
+        self.assertFalse(any('applications' in x for x in plan['objectives']))
+        self.assertTrue(any('workflow' in x for x in plan['objectives']))
+
+    def test_older_snapshot_allowlist_covers_only_specific_new_topics(self):
+        for q in ['Explain me working of Ingestion and Embeddings','Explain me BGE-M3 embeddings','Explain me Reciprocal Rank Fusion']:
+            self.assertTrue(self.a.stable_technical_explanation(q),q)
+        for q in ['Explain me latest BGE-M3 embeddings','Explain me RRF','Explain me ingestion and embeddings for medical diagnosis']:
+            self.assertFalse(self.a.stable_technical_explanation(q),q)
+
+    async def test_bge_generation_failure_after_new_pages_uses_earlier_evidence(self):
+        draft,audit=self.duplicate_fixture(missing=['further detail'])
+        other={**PAGE,'id':2,'url':'https://example.org/new','content':'Additional evidence about the topic.'}
+        other_ev=[*EVIDENCE,{**other,'passages':[{'id':'2:1','text':other['content']}]}]
+        self.mocks([{**PLAN,'mode':'deep'},draft,audit,draft,audit,{'units':'bad'}],
+                   evidence=[(EVIDENCE,'bm25'),(EVIDENCE,'bm25'),(other_ev,'bm25')])
+        self.a.multi_query_search.side_effect=[[{'url':PAGE['url'],'title':PAGE['title']}],[{'url':other['url'],'title':other['title']}]]
+        self.a.crawl_web.side_effect=[[PAGE],[other]]
+        out=await self.a.run_agent('Explain me BGE-M3 embeddings',mode='deep')
+        self.assertEqual(out['verdict'],'PARTIAL'); self.assertEqual(out['logical_llm_calls'],6)
+        self.assertEqual(out['evidence'],EVIDENCE); self.assertIn('Newly retrieved pages could not be audited',out['answer'])
+        self.assertIn('DraftSchemaError',out['recovery_error'])
+
+    def test_explicit_quick_cannot_increase_call_budget(self):
+        with patch.dict(os.environ,{'WEB_MAX_LOGICAL_LLM_CALLS':'9'}):
+            self.assertEqual(self.a.logical_call_budget('quick','quick'),3)
+            self.assertEqual(self.a.logical_call_budget('deep','deep'),9)
+
+
+    def test_exact_duplicate_cross_host_keeps_document_like_source(self):
+        blog={**PAGE,'id':1,'url':'https://example.org/article'}
+        paper={**PAGE,'id':2,'url':'https://arxiv.org/abs/1234.5678'}
+        ev,_=self.e.select_compact('Database constraints',[],[blog,paper],'smart')
+        self.assertEqual([row['id'] for row in ev],[2])
+        self.assertEqual(self.e.document_hint('https://example.org/personal-blog'),0)
+
+    def test_duplicate_source_does_not_displace_existing_required_id(self):
+        paper={**PAGE,'id':2,'url':'https://arxiv.org/abs/1234.5678'}
+        ev,_=self.e.select_compact('Database constraints',[],[PAGE,paper],'smart',previous=EVIDENCE,required=['1:1'])
+        self.assertEqual([row['id'] for row in ev],[1])
+        self.assertEqual(ev[0]['passages'][0]['id'],'1:1')
+
+    def test_document_hint_does_not_turn_unrelated_evidence_relevant(self):
+        other={**PAGE,'id':2,'url':'https://arxiv.org/abs/1234.5678','content':'Orchids display diverse floral adaptations and pollination patterns across tropical habitats and climates.'}
+        ev,_=self.e.select_compact('Database constraints',[],[PAGE,other],'smart')
+        self.assertEqual([row['id'] for row in ev],[1])
 
 
 class ProviderGatewayTests(unittest.IsolatedAsyncioTestCase):

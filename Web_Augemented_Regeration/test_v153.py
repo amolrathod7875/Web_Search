@@ -77,18 +77,26 @@ class URLs(unittest.TestCase):
         self.assertTrue(usable_page('https://example.org','Retrieval augmented generation uses external evidence to provide context for the answer.'))
 
 
+TEST_REGISTRY = {'text':{name:object() for name in ('brave','duckduckgo','grokipedia','mojeek','startpage','wikipedia','yahoo')}}
+
+
+def fake_ddgs(text):
+    return {'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text)),
+            'ddgs.ddgs':types.SimpleNamespace(ENGINES=TEST_REGISTRY)}
+
+
 class SearchFallback(unittest.IsolatedAsyncioTestCase):
     async def test_alternate_backend_used_on_opaque_results(self):
         text=Mock(side_effect=[[{'href':'https://duckduckgo.com/go/v1/token','title':'bad'}],[{'href':'https://example.org/article','title':'RAG','body':'evidence'}]])
-        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}), patch.dict(os.environ,{'DDGS_BACKEND':'bing','DDGS_FALLBACK_BACKENDS':'google'}):
+        with patch.dict(sys.modules,fake_ddgs(text)), patch.dict(os.environ,{'DDGS_BACKEND':'yahoo','DDGS_FALLBACK_BACKENDS':'startpage'}):
             sys.modules.pop('search',None)
             search=importlib.import_module('search')
             out=await search.search_web('RAG',max_results=1)
         self.assertEqual(out[0]['url'],'https://example.org/article')
-        self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['bing','google'])
+        self.assertEqual([c.kwargs['backend'] for c in text.call_args_list],['yahoo','startpage'])
     async def test_valid_primary_no_extra_search(self):
         text=Mock(return_value=[{'href':'https://example.org/a','title':'a'}])
-        with patch.dict(sys.modules,{'ddgs':types.SimpleNamespace(DDGS=lambda **kw:types.SimpleNamespace(text=text))}),patch.dict(os.environ,{'DDGS_BACKEND':'auto','DDGS_FALLBACK_BACKENDS':'google,bing'}):
+        with patch.dict(sys.modules,fake_ddgs(text)),patch.dict(os.environ,{'DDGS_BACKEND':'yahoo','DDGS_FALLBACK_BACKENDS':'startpage,yahoo'}):
             sys.modules.pop('search',None)
             search=importlib.import_module('search')
             out=await search.search_web('RAG',max_results=1)

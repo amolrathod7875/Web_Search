@@ -2,6 +2,7 @@
 import os
 import re
 from collections import Counter
+from urllib.parse import urlsplit
 from evidence import tokenize, bm25_matrix
 from reranker import score_pairs, validate_scores
 from token_budget import count, packed
@@ -65,13 +66,31 @@ def evidence_view(sources):
             for s in sources]
 
 
+def document_hint(url):
+    """Weak URL-shape preference, NOT verified authorship or authority."""
+    parts=urlsplit(url); host=(parts.hostname or '').lower(); path=parts.path.lower()
+    if host in ('arxiv.org','www.arxiv.org','doi.org','openreview.net','aclanthology.org'):
+        return 1
+    if host.startswith(('docs.','developer.','developers.','learn.')) or re.search(r'/(?:docs|documentation|reference|tutorials?)(?:/|$)',path):
+        return 1
+    if host=='huggingface.co' and len(path.strip('/').split('/'))==2:
+        return 1
+    return 0
+
+
 def select_compact(question, objectives, sources, mode, *, previous=(), required=(), scorer=None, rank_cache=None):
     """Choose complete small passages against the final prompt budget, not before it."""
     limit = min(int(os.getenv('WEB_V16_EVIDENCE_TOKENS','2000')),
                 int(os.getenv('WEB_EVIDENCE_TOKEN_BUDGET','2200')))
     if limit < 256: raise ValueError('Evidence budget too small')
     candidates=[]; seen=set()
-    for s in sources:
+    # Preserve already reviewed passage IDs when identical text reappears in
+    # a newly crawled source. Otherwise prefer a document-like provenance
+    # for identical cross-site text; whitespace-only variants are duplicates.
+    required_ids=set(required)
+    pinned_sources={s['id'] for s in previous for p in s['passages'] if p['id'] in required_ids}
+    ordered=sorted(sources,key=lambda s:(s['id'] not in pinned_sources,-document_hint(s['url'])))
+    for s in ordered:
         for j,text in enumerate(context_passages(s['content']),1):
             tokens=tokenize(text)
             key=' '.join(text.casefold().split())
@@ -92,6 +111,7 @@ def select_compact(question, objectives, sources, mode, *, previous=(), required
             for i, words in enumerate(termsets):
                 scaled[j][i] *= .35 + .65*len(words & terms)/len(terms)
     relevance=[max(row[i] for row in scaled) for i in range(len(candidates))]
+    hints=[document_hint(c['source']['url']) for c in candidates]
     backend='bm25'; reranked=set()
     policy=os.getenv('WEB_V16_RERANK','adaptive').lower()
     device=os.getenv('WEB_RERANKER_DEVICE','cpu').lower()
@@ -141,13 +161,13 @@ def select_compact(question, objectives, sources, mode, *, previous=(), required
     # Reserve evidence for each actual objective before broad relevance fills the budget.
     for row in scaled[1:] or scaled[:1]:
         if any(row[i]>=.85 for i in chosen): continue
-        for i in sorted(range(len(candidates)),key=lambda i:(-row[i], i not in reranked if reranked else False,-relevance[i],i)):
+        for i in sorted(range(len(candidates)),key=lambda i:(-row[i], i not in reranked if reranked else False,-relevance[i],-hints[i],i)):
             if row[i]<=0: break
             if add(i): break
     def priority(i):
         words=termsets[i]
         redundancy=max((len(words & termsets[j])/max(1,len(words | termsets[j])) for j in chosen),default=0)
-        return relevance[i]-.45*redundancy-.12*counts[candidates[i]['source']['id']]+(.08 if candidates[i]['id'] not in old_ids else 0)
+        return relevance[i]-.45*redundancy-.12*counts[candidates[i]['source']['id']]+(.08 if candidates[i]['id'] not in old_ids else 0)+.025*hints[i]
     while len(chosen)<12:
         if not any(add(i) for i in sorted(range(len(candidates)),key=lambda i:(i not in reranked if reranked else False,-priority(i),i))): break
     result=materialize(chosen)

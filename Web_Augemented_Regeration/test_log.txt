@@ -1,11 +1,15 @@
 test_actual_ambiguity_clarifies (test_v16.AdaptiveTests.test_actual_ambiguity_clarifies) ... ok
+test_all_invalid_positive_references_preserve_prior_snapshot (test_v16.AdaptiveTests.test_all_invalid_positive_references_preserve_prior_snapshot) ... ok
 test_audit_cannot_silently_change_citation (test_v16.AdaptiveTests.test_audit_cannot_silently_change_citation) ... ok
 test_audit_explicit_citation_repair (test_v16.AdaptiveTests.test_audit_explicit_citation_repair) ... ok
 test_audit_schema_error_reported_without_repair_in_quick (test_v16.AdaptiveTests.test_audit_schema_error_reported_without_repair_in_quick) ... ok
 test_audit_schema_retry_once (test_v16.AdaptiveTests.test_audit_schema_retry_once) ... ok
 test_auto_quick_repairs_same_evidence_once (test_v16.AdaptiveTests.test_auto_quick_repairs_same_evidence_once) ... ok
+test_bge_generation_failure_after_new_pages_uses_earlier_evidence (test_v16.AdaptiveTests.test_bge_generation_failure_after_new_pages_uses_earlier_evidence) ... ok
 test_broad_complete_supported_answer_passes (test_v16.AdaptiveTests.test_broad_complete_supported_answer_passes) ... ok
 test_broad_one_unit_cannot_pass (test_v16.AdaptiveTests.test_broad_one_unit_cannot_pass) ... ok
+test_budget_reserves_audit_on_structural_retry (test_v16.AdaptiveTests.test_budget_reserves_audit_on_structural_retry) ... ok
+test_budget_stops_audit_schema_retry_at_cap (test_v16.AdaptiveTests.test_budget_stops_audit_schema_retry_at_cap) ... ok
 test_carry_only_same_exact_passage (test_v16.AdaptiveTests.test_carry_only_same_exact_passage) ... ok
 test_compact_budget (test_v16.AdaptiveTests.test_compact_budget) ... ok
 test_context_windows_cover_long_paragraph (test_v16.AdaptiveTests.test_context_windows_cover_long_paragraph) ... ok
@@ -15,9 +19,14 @@ test_deep_caps_bge (test_v16.AdaptiveTests.test_deep_caps_bge) ... ok
 test_definition_only_plan_expands (test_v16.AdaptiveTests.test_definition_only_plan_expands) ... ok
 test_depth_guard_respects_narrow_requests (test_v16.AdaptiveTests.test_depth_guard_respects_narrow_requests) ... ok
 test_deterministic_citations (test_v16.AdaptiveTests.test_deterministic_citations) ... ok
+test_document_hint_does_not_turn_unrelated_evidence_relevant (test_v16.AdaptiveTests.test_document_hint_does_not_turn_unrelated_evidence_relevant) ... ok
+test_draft_salvage_rejects_invalid_reference_and_inline_citation (test_v16.AdaptiveTests.test_draft_salvage_rejects_invalid_reference_and_inline_citation) ... ok
 test_duplicate_does_not_override_missing_requirements (test_v16.AdaptiveTests.test_duplicate_does_not_override_missing_requirements) ... ok
+test_duplicate_source_does_not_displace_existing_required_id (test_v16.AdaptiveTests.test_duplicate_source_does_not_displace_existing_required_id) ... ok
 test_duplicate_target_must_be_verified (test_v16.AdaptiveTests.test_duplicate_target_must_be_verified) ... ok
 test_evidence_diverse_facets (test_v16.AdaptiveTests.test_evidence_diverse_facets) ... ok
+test_exact_duplicate_cross_host_keeps_document_like_source (test_v16.AdaptiveTests.test_exact_duplicate_cross_host_keeps_document_like_source) ... ok
+test_explicit_quick_cannot_increase_call_budget (test_v16.AdaptiveTests.test_explicit_quick_cannot_increase_call_budget) ... ok
 test_explicit_quick_keeps_three_calls (test_v16.AdaptiveTests.test_explicit_quick_keeps_three_calls) ... ok
 test_false_clarification_recovers_without_model_retry (test_v16.AdaptiveTests.test_false_clarification_recovers_without_model_retry) ... ok
 test_incomplete_audit_duplicate_id_not_salvaged (test_v16.AdaptiveTests.test_incomplete_audit_duplicate_id_not_salvaged) ... ok
@@ -25,6 +34,7 @@ test_incomplete_audit_never_accepts_invalid_support (test_v16.AdaptiveTests.test
 test_incomplete_audit_retains_only_supported_rows (test_v16.AdaptiveTests.test_incomplete_audit_retains_only_supported_rows) ... ok
 test_instruction_not_clarification_in_deep (test_v16.AdaptiveTests.test_instruction_not_clarification_in_deep) ... ok
 test_invalid_audit_twice_fails_closed (test_v16.AdaptiveTests.test_invalid_audit_twice_fails_closed) ... ok
+test_invalid_draft_twice_does_not_publish_or_audit (test_v16.AdaptiveTests.test_invalid_draft_twice_does_not_publish_or_audit) ... ok
 test_invalid_passage_and_conflicting_refs_rejected (test_v16.AdaptiveTests.test_invalid_passage_and_conflicting_refs_rejected) ... ok
 test_invalid_source_rejected (test_v16.AdaptiveTests.test_invalid_source_rejected) ... ok
 test_invalid_span_ids_fail_closed (test_v16.AdaptiveTests.test_invalid_span_ids_fail_closed) ... ok
@@ -33,14 +43,17 @@ test_latest_review_rejection_overrides_old_snapshot (test_v16.AdaptiveTests.test
 test_length_retry_explicit_quick_disabled (test_v16.AdaptiveTests.test_length_retry_explicit_quick_disabled) ... ok
 test_length_retry_once (test_v16.AdaptiveTests.test_length_retry_once) ... ok
 test_local_recovery_before_new_search (test_v16.AdaptiveTests.test_local_recovery_before_new_search) ... ok
+test_malformed_draft_retry_reserves_audit (test_v16.AdaptiveTests.test_malformed_draft_retry_reserves_audit) ... ok
 test_missing_verification_key_detected_before_search (test_v16.AdaptiveTests.test_missing_verification_key_detected_before_search) ... ok
 test_new_pages_disable_unaudited_old_fallback (test_v16.AdaptiveTests.test_new_pages_disable_unaudited_old_fallback) ... ok
+test_no_actionable_gap_stops_partial_not_pass (test_v16.AdaptiveTests.test_no_actionable_gap_stops_partial_not_pass) ... ok
 test_no_new_pages_stops_repeated_ranking (test_v16.AdaptiveTests.test_no_new_pages_stops_repeated_ranking) ... ok
 test_no_web_no_generation (test_v16.AdaptiveTests.test_no_web_no_generation) ... ok
 test_numbered_audit_three_call_path (test_v16.AdaptiveTests.test_numbered_audit_three_call_path) ... ok
 test_numbered_evidence_exact_source_text (test_v16.AdaptiveTests.test_numbered_evidence_exact_source_text) ... ok
 test_numbered_support_explicit_citation_correction (test_v16.AdaptiveTests.test_numbered_support_explicit_citation_correction) ... ok
 test_numbered_support_still_checks_numbers (test_v16.AdaptiveTests.test_numbered_support_still_checks_numbers) ... ok
+test_older_snapshot_allowlist_covers_only_specific_new_topics (test_v16.AdaptiveTests.test_older_snapshot_allowlist_covers_only_specific_new_topics) ... ok
 test_older_snapshot_eligibility_is_conservative (test_v16.AdaptiveTests.test_older_snapshot_eligibility_is_conservative) ... ok
 test_omitted_audit_unit_fails (test_v16.AdaptiveTests.test_omitted_audit_unit_fails) ... ok
 test_optional_draft_gap_not_material (test_v16.AdaptiveTests.test_optional_draft_gap_not_material) ... ok
@@ -49,6 +62,7 @@ test_persistent_truncation_never_publishes_unreviewed (test_v16.AdaptiveTests.te
 test_pin_exact_prior_passage_with_budget (test_v16.AdaptiveTests.test_pin_exact_prior_passage_with_budget) ... ok
 test_planner_timeout_local_only_for_clear_topic (test_v16.AdaptiveTests.test_planner_timeout_local_only_for_clear_topic) ... ok
 test_query_dedup (test_v16.AdaptiveTests.test_query_dedup) ... ok
+test_quick_bad_draft_does_not_retry (test_v16.AdaptiveTests.test_quick_bad_draft_does_not_retry) ... ok
 test_quick_incomplete_audit_returns_partial_without_research (test_v16.AdaptiveTests.test_quick_incomplete_audit_returns_partial_without_research) ... ok
 test_quota_exhaustion_no_search (test_v16.AdaptiveTests.test_quota_exhaustion_no_search) ... ok
 test_redis_cache_typo_with_explicit_context (test_v16.AdaptiveTests.test_redis_cache_typo_with_explicit_context) ... ok
@@ -59,6 +73,7 @@ test_rejected_quote_names_claim_for_recovery (test_v16.AdaptiveTests.test_reject
 test_repair_adds_points_and_reaudits_prior (test_v16.AdaptiveTests.test_repair_adds_points_and_reaudits_prior) ... ok
 test_reranker_cache_reuses_exact_pairs (test_v16.AdaptiveTests.test_reranker_cache_reuses_exact_pairs) ... ok
 test_single_planner (test_v16.AdaptiveTests.test_single_planner) ... ok
+test_smart_default_budget_returns_partial_before_second_search (test_v16.AdaptiveTests.test_smart_default_budget_returns_partial_before_second_search) ... ok
 test_smart_depth_target (test_v16.AdaptiveTests.test_smart_depth_target) ... ok
 test_smart_skips_bge (test_v16.AdaptiveTests.test_smart_skips_bge) ... ok
 test_snapshot_diagnostics_match_returned_answer (test_v16.AdaptiveTests.test_snapshot_diagnostics_match_returned_answer) ... ok
@@ -67,6 +82,8 @@ test_standalone_radis_not_globally_rewritten (test_v16.AdaptiveTests.test_standa
 test_three_calls_end_to_end (test_v16.AdaptiveTests.test_three_calls_end_to_end) ... ok
 test_total_search_budget_stops_another_round (test_v16.AdaptiveTests.test_total_search_budget_stops_another_round) ... ok
 test_unsupported_number_rejected (test_v16.AdaptiveTests.test_unsupported_number_rejected) ... ok
+test_valid_draft_siblings_audited_before_partial_publication (test_v16.AdaptiveTests.test_valid_draft_siblings_audited_before_partial_publication) ... ok
+test_workflow_plan_does_not_require_unrelated_applications (test_v16.AdaptiveTests.test_workflow_plan_does_not_require_unrelated_applications) ... ok
 test_cohere_planning_does_not_use_groq (test_v16.FixedGroqKeyTests.test_cohere_planning_does_not_use_groq) ... ok
 test_generation_and_all_verification_calls_use_fixed_keys (test_v16.FixedGroqKeyTests.test_generation_and_all_verification_calls_use_fixed_keys) ... ok
 test_groq_planner_fallback_uses_primary_only (test_v16.FixedGroqKeyTests.test_groq_planner_fallback_uses_primary_only) ... ok
@@ -84,59 +101,58 @@ test_invalid_plan_falls_back_once (test_v16.ProviderGatewayTests.test_invalid_pl
 test_missing_key_never_calls_network (test_v16.ProviderGatewayTests.test_missing_key_never_calls_network) ... ok
 test_one_cross_provider_fallback_on_rate_limit (test_v16.ProviderGatewayTests.test_one_cross_provider_fallback_on_rate_limit) ... ok
 test_planning_local_recovery_does_not_consume_groq (test_v16.ProviderGatewayTests.test_planning_local_recovery_does_not_consume_groq) ... ok
+test_list_registered_engines_without_query (test_v161.ProbeTests.test_list_registered_engines_without_query) ... ok
+test_probe_accepts_registered_and_reports_unique_results (test_v161.ProbeTests.test_probe_accepts_registered_and_reports_unique_results) ... ok
+test_probe_rejects_unregistered_before_request (test_v161.ProbeTests.test_probe_rejects_unregistered_before_request) ... ok
 test_deadline_preserves_partial_primary (test_v161.SearchTests.test_deadline_preserves_partial_primary) ... ok
 test_deadline_returns_completed_searches (test_v161.SearchTests.test_deadline_returns_completed_searches) ... ok
-test_defaults_bing_then_google (test_v161.SearchTests.test_defaults_bing_then_google) ... ok
-test_empty_fallback_disables_secondary (test_v161.SearchTests.test_empty_fallback_disables_secondary) ... ok
-test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
-test_old_configuration_cannot_request_removed_backends (test_v161.SearchTests.test_old_configuration_cannot_request_removed_backends) ... ok
-test_partial_primary_and_fallback_deduplicate (test_v161.SearchTests.test_partial_primary_and_fallback_deduplicate) ... ok
-test_recent_search_does_not_duplicate_rrf_vote (test_v161.SearchTests.test_recent_search_does_not_duplicate_rrf_vote) ... ok
-test_search_runs_queries_concurrently (test_v161.SearchTests.test_search_runs_queries_concurrently) ... ok
-test_success_no_fallback (test_v161.SearchTests.test_success_no_fallback) ... ok
-test_bing (test_v161.URLTests.test_bing) ... ok
-test_duck_explicit (test_v161.URLTests.test_duck_explicit) ... ok
-test_google (test_v161.URLTests.test_google) ... ok
-test_no_guess (test_v161.URLTests.test_no_guess) ... ok
-test_normal (test_v161.URLTests.test_normal) ... ok
-test_opaque (test_v161.URLTests.test_opaque) ... ok
-test_other_fields (test_v161.URLTests.test_other_fields) ... ok
-test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
-test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
-
-----------------------------------------------------------------------
-Ran 105 tests in 1.410s
-
-OK
+test_defaults_yahoo_then_startpage (test_v161.SearchTests.test_defaults_yahoo_then_startpage) ... Research round 1/2: ['database management system advantages file system']
+Research failure: Verification: AuditSchemaError: No positive audit judgment had valid support references
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: AuditSchemaError: Audit omitted units
 Research round 1/2: ['database management system advantages file system']
 Audit schema invalid: Audit omitted units ; retrying once.
 Research round 1/1: ['database management system advantages file system']
+Research round 1/3: ['BGE-M3 embeddings overview definition how it works', 'BGE-M3 embeddings mechanisms applications limitations', 'BGE-M3 embeddings technical explanation examples']
+Research round 2/3: ['BGE-M3 embeddings definition', 'BGE-M3 embeddings mechanism']
+Research failure: Generation: DraftSchemaError: Invalid draft units
 Research round 1/1: ['DBMS overview definition how it works']
 Research round 1/1: ['DBMS overview definition how it works']
+Research round 1/2: ['database management system advantages file system']
+Research failure: Generation: DraftSchemaError: No structurally valid draft units
+Research round 1/2: ['database management system advantages file system']
+Research failure: Verification: AuditSchemaError: Audit omitted units
 Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
-Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 Evidence: 2/3 passages | 1334/1400 estimated tokens | bge
+Evidence: 1/2 passages | 406/1400 estimated tokens | bm25
+Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Evidence: 3/3 passages | 687/1400 estimated tokens | bm25
+Evidence: 1/1 passages | 415/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
 Planning recovery: ValueError; deterministic educational plan (no additional model call).
 Planning recovery: ValueError; deterministic educational plan (no additional model call).
 Research round 1/2: ['database management system advantages file system']
 Audit schema invalid: Audit omitted units ; retrying once.
 Research failure: Verification: AuditSchemaError: Audit omitted units
+Research round 1/2: ['database management system advantages file system']
+Draft schema invalid; retrying once.
+Research failure: Generation: DraftSchemaError: No structurally valid draft units
 Research round 1/1: ['database management system advantages file system']
 Research round 1/1: ['database management system advantages file system']
 Research failure: Verification: RuntimeError: Incomplete LLM response: length
 Research round 1/2: ['database management system advantages file system']
 Audit output truncated; retrying once with a 2200-token completion cap.
 Research round 1/2: ['database management system advantages file system']
+Research round 1/2: ['database management system advantages file system']
+Draft schema invalid; retrying once.
 Research failure: Configuration: ProviderError: Missing verification credential
 Research round 1/2: ['database management system advantages file system']
 Research round 2/2: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
 Research failure: Generation: RuntimeError
+Research round 1/2: ['database management system advantages file system']
+No actionable audit gap; stopping without further research.
 Research round 1/3: ['database management system advantages file system']
 Research round 2/3: ['database management system advantages file system data redundancy', 'database management system advantages file system data integrity']
 No new usable pages; stopping repeated research.
@@ -153,15 +169,17 @@ Research failure: Verification: RuntimeError: Incomplete LLM response: length
 Evidence: 2/2 passages | 645/1400 estimated tokens | bm25
 Planning recovery: TimeoutError; deterministic educational plan (no additional model call).
 Research round 1/1: ['database management system advantages file system']
+Research failure: Generation: DraftSchemaError: No structurally valid draft units
+Research round 1/1: ['database management system advantages file system']
 Research failure: planning: DailyQuotaError (HTTP 429): daily quota exhausted
 Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
-Redundant units removed; stopping without further research.
+No actionable audit gap; stopping without further research.
 Research round 1/2: ['DBMS overview definition how it works', 'DBMS mechanisms applications limitations']
 Research round 1/1: ['database management system advantages file system']
-Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
 Evidence: 1/1 passages | 406/1400 estimated tokens | custom
 Evidence: 1/1 passages | 406/1400 estimated tokens | custom
-Token counter: conservative UTF-8 byte fallback; install tiktoken for better evidence capacity.
+Research round 1/2: ['database management system advantages file system']
+Logical LLM call budget reached; no further generation and audit pair scheduled.
 Evidence: 1/1 passages | 406/1400 estimated tokens | bm25
 Research round 1/1: ['database management system advantages file system']
 Research failure: Generation: RuntimeError
@@ -171,6 +189,8 @@ Research failure: Verification: RateLimitError (HTTP 429)
 Research round 1/2: ['database management system advantages file system']
 Research round 1/2: ['database management system advantages file system']
 Total search budget reached; stopping research.
+Research round 1/2: ['database management system advantages file system']
+Draft validation: omitted 1 malformed units; remaining units still require review.
 LLM route: planning -> Cohere
 LLM route: generation -> Groq
 LLM route: verification -> Groq
@@ -202,32 +222,76 @@ LLM route: planning -> Groq
 LLM planning: groq | input tokens=100 | output tokens=50
 LLM route: planning -> Cohere
 Searching: query
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: attempt deadline reached | 0.20s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend startpage: attempt deadline reached | 0.20s
 Unique websites after RRF: 1
 Searching: fast
 Searching: slow
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: attempt deadline reached | 0.20s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: attempt deadline reached | 0.20s
 DDGS search deadline reached; keeping completed results.
 Unique websites after RRF: 1
-DDGS backend bing: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00sok
+test_empty_fallback_disables_secondary (test_v161.SearchTests.test_empty_fallback_disables_secondary) ... ok
+test_fallback_and_overfetch (test_v161.SearchTests.test_fallback_and_overfetch) ... ok
+test_missing_registry_fails_closed (test_v161.SearchTests.test_missing_registry_fails_closed) ... ok
+test_old_configuration_cannot_request_removed_backends (test_v161.SearchTests.test_old_configuration_cannot_request_removed_backends) ... ok
+test_partial_primary_and_fallback_deduplicate (test_v161.SearchTests.test_partial_primary_and_fallback_deduplicate) ... ok
+test_recent_search_does_not_duplicate_rrf_vote (test_v161.SearchTests.test_recent_search_does_not_duplicate_rrf_vote) ... ok
+test_registered_candidates_no_static_allowlist (test_v161.SearchTests.test_registered_candidates_no_static_allowlist) ... ok
+test_registered_explicit_fallback_skips_disabled (test_v161.SearchTests.test_registered_explicit_fallback_skips_disabled) ... ok
+test_search_runs_queries_concurrently (test_v161.SearchTests.test_search_runs_queries_concurrently) ... ok
+test_success_no_fallback (test_v161.SearchTests.test_success_no_fallback) ... ok
+test_bing (test_v161.URLTests.test_bing) ... ok
+test_duck_explicit (test_v161.URLTests.test_duck_explicit) ... ok
+test_google (test_v161.URLTests.test_google) ... ok
+test_no_guess (test_v161.URLTests.test_no_guess) ... ok
+test_normal (test_v161.URLTests.test_normal) ... ok
+test_opaque (test_v161.URLTests.test_opaque) ... ok
+test_other_fields (test_v161.URLTests.test_other_fields) ... ok
+test_redirect_page (test_v161.URLTests.test_redirect_page) ... ok
+test_reject_nonpublic (test_v161.URLTests.test_reject_nonpublic) ... ok
+test_after_provider_reset_probe_allowed (test_v153.DailyQuotaTests.test_after_provider_reset_probe_allowed) ... ok
+test_agent_stops_before_search_after_rewrite_quota (test_v153.DailyQuotaTests.test_agent_stops_before_search_after_rewrite_quota) ... ok
+test_daily_exhaustion_blocks_further_calls (test_v153.DailyQuotaTests.test_daily_exhaustion_blocks_further_calls) ... ok
+test_daily_vs_minute_limit (test_v153.DailyQuotaTests.test_daily_vs_minute_limit) ... ok
+test_alternate_backend_used_on_opaque_results (test_v153.SearchFallback.test_alternate_backend_used_on_opaque_results) ... ok
+test_valid_primary_no_extra_search (test_v153.SearchFallback.test_valid_primary_no_extra_search) ... ok
+test_known_destination_unwrapped (test_v153.URLs.test_known_destination_unwrapped) ... ok
+test_opaque_redirect_rejected (test_v153.URLs.test_opaque_redirect_rejected) ... ok
+test_short_stubs_and_final_wrapper_rejected (test_v153.URLs.test_short_stubs_and_final_wrapper_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 137 tests in 1.677s
+
+OK
+
+DDGS requested backend startpage: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend startpage: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
   Rejections: unresolved duckduckgo search/redirect URL: 1
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing failed: RuntimeError | 0.00s
-DDGS backend google failed: RuntimeError | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend google: 1 new usable URLs; 2 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS skipping unregistered/automatic selectors: bing, google, auto, all
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend startpage: 1 new usable URLs; 2 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Searching: query
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Unique websites after RRF: 1
+DDGS requested backend brave: 0 new usable URLs; 0 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend duckduckgo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS skipping unregistered/automatic selectors: bing, auto, google
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Searching: alpha
 Searching: beta
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
 Unique websites after RRF: 2
-DDGS backend bing: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+Token budget: estimated input 500 + completion cap 512 = 1012/7000
+DDGS requested backend yahoo: 0 new usable URLs; 0 usable unique URLs accumulated; 1 invalid/redirect results skipped | 0.00s
+  Rejections: unresolved duckduckgo search/redirect URL: 1
+DDGS requested backend startpage: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s
+DDGS requested backend yahoo: 1 new usable URLs; 1 usable unique URLs accumulated; 0 invalid/redirect results skipped | 0.00s

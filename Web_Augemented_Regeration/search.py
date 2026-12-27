@@ -3,6 +3,7 @@ import asyncio
 import os
 import time
 from collections import Counter
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 import math
 from ddgs import DDGS
@@ -10,9 +11,25 @@ from fusion import fuse_results, url_key, query_key
 from web_urls import result_url
 
 
-# Explicit requests are restricted to the two backends supported by the
-# latest live logs. DDGS itself controls its internal engine dispatch.
-ALLOWED_BACKENDS = ('bing', 'google')
+# Preference order is provisional, not a measured ranking. Never submit a
+# backend that is absent from the installed DDGS text-engine registry.
+GENERAL_PREFERENCE = ('yahoo', 'startpage', 'brave', 'duckduckgo', 'mojeek', 'google', 'bing', 'yandex')
+
+
+def registered_backends():
+    """Read the installed registry; fail closed if the library changes its API."""
+    try:
+        from ddgs.ddgs import ENGINES
+        engines = ENGINES['text']
+    except (ImportError, KeyError, TypeError, AttributeError) as exc:
+        raise RuntimeError('Cannot inspect DDGS text-engine registry. Check installed ddgs version.') from exc
+    if not isinstance(engines, Mapping) or not engines:
+        raise RuntimeError('DDGS text-engine registry is unavailable or empty.')
+    return tuple(sorted(k for k, engine in engines.items() if isinstance(k, str) and k and engine is not None))
+
+
+def default_backends(available):
+    return [name for name in GENERAL_PREFERENCE if name in available][:2]
 # DDGS performs blocking IO. Limit workers globally; a timed-out worker may
 # finish later but cannot publish results or spawn unbounded new workers.
 _SEARCH_POOL = ThreadPoolExecutor(max_workers=3, thread_name_prefix='ddgs')
@@ -34,13 +51,21 @@ def search_stage_budget():
 
 
 def configured_backends():
-    primary = os.getenv('DDGS_BACKEND', 'bing').strip().lower()
-    if primary not in ALLOWED_BACKENDS:
-        primary = 'bing'
-    other = next(b for b in ALLOWED_BACKENDS if b != primary)
-    fallback = os.getenv('DDGS_FALLBACK_BACKENDS', other)
-    requested = [x.strip().lower() for x in fallback.split(',')]
-    return list(dict.fromkeys([primary, *(x for x in requested if x in ALLOWED_BACKENDS)]))
+    available = registered_backends()
+    defaults = default_backends(available)
+    primary = os.getenv('DDGS_BACKEND')
+    primary = primary.strip().lower() if primary is not None else (defaults[0] if defaults else '')
+    fallback = os.getenv('DDGS_FALLBACK_BACKENDS')
+    if fallback is None:
+        fallback = ','.join(name for name in defaults if name != primary) if primary in defaults else ','.join(defaults[:1])
+    requested = list(dict.fromkeys(x.strip().lower() for x in [primary, *fallback.split(',')] if x.strip()))
+    enabled = [name for name in requested if name in available and name not in ('auto', 'all')]
+    skipped = [name for name in requested if name not in enabled]
+    if skipped:
+        print('DDGS skipping unregistered/automatic selectors:', ', '.join(skipped))
+    if not enabled:
+        raise ValueError('No configured DDGS text backend is registered. Available: '+', '.join(available)+'. Update DDGS_BACKEND and DDGS_FALLBACK_BACKENDS.')
+    return enabled
 
 
 async def search_web(query, max_results=5, timelimit=None, *, deadline=None):
@@ -71,7 +96,7 @@ async def search_web(query, max_results=5, timelimit=None, *, deadline=None):
                     backend=backend, **({'timelimit':timelimit} if timelimit else {}))
             rows = await asyncio.wait_for(loop.run_in_executor(_SEARCH_POOL, fetch),
                                           timeout=min(remaining, attempt_timeout+1))
-            for row in rows:
+            for row in rows or ():
                 try:
                     url = result_url(row)
                     key = url_key(url)
@@ -85,15 +110,15 @@ async def search_web(query, max_results=5, timelimit=None, *, deadline=None):
                                 'snippet':row.get('body') or '', 'search_backend':backend})
                 if len(sources) >= max_results:
                     break
-            print(f'DDGS backend {backend}: {len(sources)-before} new usable URLs; {len(sources)} usable unique URLs accumulated; {sum(rejected.values())} invalid/redirect results skipped | {time.perf_counter()-started:.2f}s')
+            print(f'DDGS requested backend {backend}: {len(sources)-before} new usable URLs; {len(sources)} usable unique URLs accumulated; {sum(rejected.values())} invalid/redirect results skipped | {time.perf_counter()-started:.2f}s')
             if rejected:
                 print('  Rejections:', '; '.join(f'{reason}: {n}' for reason,n in rejected.items()))
             if len(sources) >= max_results:
                 return sources
         except asyncio.TimeoutError:
-            print(f'DDGS backend {backend}: attempt deadline reached | {time.perf_counter()-started:.2f}s')
+            print(f'DDGS requested backend {backend}: attempt deadline reached | {time.perf_counter()-started:.2f}s')
         except Exception as exc:
-            print(f'DDGS backend {backend} failed: {type(exc).__name__} | {time.perf_counter()-started:.2f}s')
+            print(f'DDGS requested backend {backend} failed: {type(exc).__name__} | {time.perf_counter()-started:.2f}s')
     return sources
 
 

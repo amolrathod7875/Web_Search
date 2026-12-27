@@ -141,7 +141,7 @@ Run `python -m unittest -v test_v16 test_v152` for offline regression tests and 
 ## Bounded search and incomplete-audit recovery
 
 This update responds to the ingestion/embeddings test report. Keep the existing
-Cohere planner, dual fixed Groq credentials, Bing/Google allowlist, URL validation,
+Cohere planner, dual fixed Groq credentials, runtime DDGS registry validation, URL validation,
 RRF, and evidence ranking configuration. No additional dependencies.
 
 Optional `.env` settings (defaults shown):
@@ -154,8 +154,8 @@ WEB_GROQ_TIMEOUT=15
 ```
 
 The search scheduler runs logical queries concurrently with at most three blocking
-DDGS workers in the process. Bing/Google remain the only explicitly requested
-backends, with fallback on insufficient results. A per-attempt await deadline is
+DDGS workers in the process. Only registered and explicitly configured engines
+are requested, with fallback on insufficient results. A per-attempt await deadline is
 DDGS_TIMEOUT + 1 seconds, bounded by the shared stage deadline. Completed results
 are retained even if another query or fallback times out. Freshness-filtered and
 unfiltered results are merged before RRF. The adaptive engine also limits cumulative
@@ -193,3 +193,147 @@ working of Ingestion and Embeddings`. Measure independently judged accuracy,
 coverage, elapsed time and provider calls. Also test `/smart Explain me RRF in
 information retrieval` (the acronym is ambiguous outside this context). No live
 provider performance or accuracy has been established by these offline tests.
+
+
+## Runtime DDGS registry and diagnostic probe
+
+This section supersedes earlier Bing/Google backend settings. The installed
+DDGS 9.16.1 registry on the user's machine listed brave, duckduckgo, grokipedia,
+mojeek, startpage, wikipedia and yahoo, but not bing or google. Never assume that
+an unavailable engine actually executed just because it was requested.
+
+The search scheduler reads `ddgs.ddgs.ENGINES["text"]` at runtime. It skips
+unregistered engine names and refuses `auto` and `all`. If all configured
+engines are unavailable, it fails clearly instead of silently selecting a
+random engine. If registry inspection fails, it also fails closed. Registered
+names can still refer to upstream implementations or providers whose identity
+is not independently verified by this wrapper. Registration is not proof of
+availability or quality. No additional dependency or provider is introduced.
+
+Test the installed engines without LLM requests:
+
+```bash
+python probe_search.py --list-backends
+python probe_search.py "Data ingestion and vector embeddings in RAG" --backends yahoo,startpage,brave,duckduckgo,mojeek --timeout 20
+python probe_search.py "Reciprocal Rank Fusion information retrieval" --backends yahoo,startpage,brave,duckduckgo,mojeek --timeout 20
+python probe_search.py "Bloom filter data structure" --backends yahoo,startpage,brave,duckduckgo,mojeek --timeout 20
+```
+
+The probe reports accepted unique URLs, rejected redirects, duplicates, errors
+and elapsed time for each requested engine. Its DDGS timeout is not a hard
+wall-clock limit; the probe is sequential. It does not measure answer quality.
+If using a different installed registry, substitute only names it lists.
+
+For a provisional test, replace the old search environment settings:
+
+```dotenv
+DDGS_BACKEND=yahoo
+DDGS_FALLBACK_BACKENDS=startpage
+DDGS_TIMEOUT=20
+DDGS_STAGE_TIMEOUT=45
+DDGS_TOTAL_SEARCH_TIMEOUT=60
+```
+
+Yahoo and Startpage are provisional candidates, not measured winners. Replace
+these with the best observed general-search engines after the probes. The
+application defaults to the first two registered engines in its general-search
+preference list when no explicit configuration is provided. Wikipedia and
+Grokipedia are not default general-search candidates; a registered engine can
+be explicitly configured. A blank fallback disables fallback. Keep both Groq
+keys, the Cohere key, and all other model/evidence settings unchanged.
+
+The existing bounded search concurrency, deadline handling, URL validation,
+RRF and factual verification are retained. This update does not add backend
+health scoring/cooldowns or fix acronym interpretation and verification quality.
+Run `python -m unittest -v test_v161.py test_v153.py` for the targeted mocked
+regression tests. Real search performance remains to be measured.
+
+## Answer lifecycle and bounded recovery
+
+Keep the registry-aware DDGS update and the two fixed Groq credential slots.
+This update replaces `adaptive.py`, `adaptive_evidence.py`, `test_v16.py`, and
+this README. No search code, credential handling or provider retry policy changes.
+
+Default logical LLM task budgets per request:
+
+- Explicit Quick: 3 (planner, draft, audit; no structural retry).
+- Smart and Auto-selected Quick/Smart: 5.
+- Deep (including Auto-selected Deep): 7.
+
+`WEB_MAX_LOGICAL_LLM_CALLS` optionally overrides non-explicit-Quick budgets
+(integer 3–9). Leave it unset for the defaults. Provider-internal retry attempts
+and cross-provider fallback requests are not counted as separate logical calls;
+existing Groq token limits and cooldowns still apply. The engine reserves a
+call for verification before scheduling generation, and stops before a new
+search/repair if another generation/audit pair would exceed the cap. This is
+not a wall-clock deadline; provider retries can still increase total latency.
+The tighter budget can leave genuinely complex questions partial.
+
+For workflow explanations, the local planner removes the redundant “working
+of” query prefix and emphasizes definitions, mechanisms and how the components
+connect. The generation and audit prompts distinguish essential requirements
+from optional retrieval facets; the verifier still decides completeness and
+all existing numeric/reference/depth guards remain in force.
+
+Structurally valid draft rows survive malformed siblings, but must pass audit
+before publication. A dropped row forces PARTIAL. A completely malformed draft
+may receive one bounded structural retry (only without a prior snapshot and
+when a verifier call remains available); otherwise the normal fallback policy
+applies. Do not guess passage IDs or publish unreviewed prose. A subsequent
+all-positive audit with no valid support references and no stated missing
+requirements is treated as a failed review, not a completed rejection. Explicit
+negative audit decisions and completed reviews still override older snapshots.
+If a complete audit confirms coverage, return immediately; if all supported rows
+meet the depth floor but the reviewer says incomplete without an actionable gap,
+stop as PARTIAL rather than force another pass.
+
+The explicitly labeled older-evidence fallback now covers the standalone
+technical topics Reciprocal Rank Fusion, BGE-M3 embeddings, and ingestion and
+embeddings in addition to the prior allowlist. It is only used on failed recovery
+with new unreviewed pages, never for time-sensitive, high-stakes, ambiguous
+acronym-only or personalized questions outside the narrow eligibility check.
+The returned citations and issues match the original snapshot. New evidence
+could change the answer. A partial answer is not independent factual proof.
+
+Evidence selection retains exact normalized passage deduplication across hosts,
+with a small preference for document-like URLs (papers, docs, model cards).
+Prior required passage IDs get precedence for exact duplicates. URL shape is
+only a weak provenance hint, not verified authorship, truth or independent
+confirmation. Near-duplicate syndication and broader source-level verification
+are not solved by this change. Existing paragraph rendering is unchanged.
+
+Suggested configuration based on the recent local DDGS probes (not a universal
+provider recommendation):
+
+```dotenv
+DDGS_BACKEND=yahoo
+DDGS_FALLBACK_BACKENDS=
+DDGS_TIMEOUT=5
+DDGS_STAGE_TIMEOUT=15
+DDGS_TOTAL_SEARCH_TIMEOUT=25
+WEB_PLANNER_PROVIDER=cohere
+WEB_GENERATOR_PROVIDER=groq
+WEB_VERIFIER_PROVIDER=groq
+WEB_GROQ_TIMEOUT=15
+WEB_RATE_LIMIT_RETRIES=1
+# Optional override; normally leave unset for mode-specific budgets.
+# WEB_MAX_LOGICAL_LLM_CALLS=7
+```
+
+Run offline regression checks:
+
+```bash
+python -m unittest -v test_v16.py test_v161.py test_v153.py
+```
+
+Live checks (same queries as the prior report, independently review accuracy):
+
+- `/smart Explain me Bloom Filter`
+- `/smart Explain me working of Ingestion and Embeddings`
+- `/deep Explain me Reciprocal Rank Fusion`
+- `/smart Explain me Redis Cache`
+- `/deep Explain me BGE-M3 embeddings`
+
+Compare actual provider requests, logical calls, verdicts, coverage, latency,
+source attribution and correctness. Respect quota errors and retry delays.
+Offline mock tests do not establish live reliability, latency or correctness.
